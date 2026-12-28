@@ -159,5 +159,5 @@ button:disabled { cursor: default; }
   .pop, .pop-wide { width: auto; left: 10px; right: 10px; } .pop-wide dl > div { grid-template-columns: 140px 1fr; } .top { padding: 12px 14px; } .mark-name { font-size: 18px; }
   .reveal-text { bottom: 13vh; } .closed { background: rgba(10, 24, 19, 0.5); justify-items: center; padding: 14px; }
 }
-@media (hover: none) { .round[aria-label="Controls"] { display: none; } }
+@media (hover: none) { :root:not([data-mouse]) .round[aria-label="Controls"] { display: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; } }

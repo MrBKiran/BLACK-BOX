@@ -1,3 +1,4 @@
+import { isTouch } from '../touch';
 import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ENTITIES, TICKS } from '../case/case';
@@ -38,7 +39,7 @@ function TimeBar() {
 
 function Hint() {
   const d = use((s) => s.did), off = use((s) => s.found.length > 1), t = use((s) => s.t); const [shut, setShut] = useState(false); if (shut || off) return null;
-  const touch = matchMedia('(hover: none)').matches; const h = !d.look && !touch ? 'Move the mouse to look around.' : !d.scroll ? (touch ? 'Drag down to turn time back.' : 'Scroll up to turn time back.') : !d.click ? (t < 47 ? 'Click any person or object to look closer.' : 'Click any person or object, even a bullet.') : null;
+  const touch = isTouch(); const h = !d.look && !touch ? 'Move the mouse to look around.' : !d.scroll ? (touch ? 'Drag down to turn time back.' : 'Scroll up to turn time back.') : !d.click ? (t < 47 ? 'Click any person or object to look closer.' : 'Click any person or object, even a bullet.') : null;
   return <AnimatePresence mode="wait">{h && <motion.div key={h} className="hint" role="status" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0, transition: { delay: 0.5 } }} exit={{ opacity: 0, y: -6 }}><span>{h}</span><button onClick={() => setShut(true)}>Skip tips</button></motion.div>}</AnimatePresence>;
 }
 
@@ -49,17 +50,18 @@ function Toast() {
 
 const TIERS: [Tier | 'auto', string][] = [['auto', 'Automatic'], [0, 'Low'], [1, 'Medium'], [2, 'High'], [3, 'Highest']];
 function Settings() {
-  const sound = use((s) => s.sound), marks = use((s) => s.markers), tier = use((s) => s.tier), auto = use((s) => s.auto);
+  const sound = use((s) => s.sound), flip = use((s) => s.flip), marks = use((s) => s.markers), tier = use((s) => s.tier), auto = use((s) => s.auto);
   return (
     <motion.div className="pop paper" role="dialog" aria-label="Settings" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
       <Switch label="Sound" on={sound} onChange={(v) => { set({ sound: v }); v ? room.start() : room.stop(); if (v) ping('tick'); }} />
       <Switch label="Light up objects near the pointer" on={marks} onChange={(v) => set({ markers: v })} />
+      <Switch label="Flip up and down when looking" on={flip} onChange={(v) => { set({ flip: v }); stage.flip = v; stage.touch(); }} />
       <label className="field"><span>Picture quality</span><select value={auto ? 'auto' : String(tier)} onChange={(e) => { const v = e.target.value; if (v === 'auto') { stage.auto = true; set({ auto: true }); } else { stage.setTier(+v as Tier, true); set({ auto: false, tier: +v as Tier }); } }}>{TIERS.map(([k, n]) => <option key={k} value={String(k)}>{n}{k === 'auto' && auto ? ` (${TIERS[tier + 1][1].toLowerCase()} now)` : ''}</option>)}</select></label>
       <p className="pop-note">If it feels slow, choose a lower quality.</p>
     </motion.div>
   );
 }
-const KEYS: [string, string][] = [['Move the mouse', 'Look around'], ['Drag', 'Turn further round'], ['Scroll up or down', 'Turn time back or forward'], ['Click', 'Look closer at someone or something'], ['V', 'Switch to their view and back'], ['Left and right arrows', 'Step through time'], ['Shift and an arrow', 'Jump between events'], ['Space', 'Let time run, or stop it'], ['B', 'Open the case file'], ['Esc', 'Go back']];
+const KEYS: [string, string][] = [['Move the mouse', 'Look around: up shows what is above, down what is below'], ['Drag sideways', 'Turn further round'], ['Scroll up or down', 'Turn time back or forward'], ['Click', 'Look closer at someone or something'], ['V', 'Switch to their view and back'], ['Left and right arrows', 'Step through time'], ['Shift and an arrow', 'Jump between events'], ['Space', 'Let time run, or stop it'], ['B', 'Open the case file'], ['Esc', 'Go back']];
 const HelpPop = () => <motion.div className="pop pop-wide paper" role="dialog" aria-label="Controls" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}><dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></motion.div>;
 
 const Btn = ({ label, on, onClick, children }: { label: string; on: boolean; onClick: () => void; children: ReactNode }) => <button className="round" aria-label={label} title={label} aria-expanded={on} onClick={onClick}>{children}</button>;

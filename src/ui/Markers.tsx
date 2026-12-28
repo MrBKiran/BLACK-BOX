@@ -1,3 +1,4 @@
+import { isTouch } from '../touch';
 import { useEffect, useMemo, useRef } from 'react';
 import { BY_ID, ENTITIES } from '../case/case';
 import { stage } from '../actions';
@@ -9,7 +10,7 @@ const P = { x: 0, y: 0, on: false, d: 0 }, M = { x: -1e4, y: -1e4 }, seenOn: Rec
 addEventListener('pointermove', (e) => { M.x = e.clientX; M.y = e.clientY; });
 /** Runs after each drawn frame: keep every marker on its object. Markers come up near the pointer, so the scene stays clean. */
 export function track() {
-  const s = get(); if (s.phase !== 'play') { first = 0; return; } if (!first) first = performance.now(); const intro = performance.now() - first < 9000 && !s.did.click, touch = matchMedia('(hover: none)').matches; frame++;
+  const s = get(); if (s.phase !== 'play') { first = 0; return; } if (!first) first = performance.now(); const intro = performance.now() - first < 9000 && !s.did.click, touch = isTouch(); frame++;
   const show = s.markers && s.mode === 'orbit' && !s.board && stage.settled; let i = 0;
   for (const e of ENTITIES) { const n = nodes[e.id]; i++; if (!n) continue; if (!show || (e.hiddenBy && !s.seen.includes(e.hiddenBy)) || e.person) { if (n.style.opacity !== '0') n.style.opacity = '0'; continue; } if ((frame + i) % 3 === 0 || !(e.id in seenOn)) { stage.project(e.id, P); seenOn[e.id] = P.on; } else { const v = seenOn[e.id]; stage.project(e.id, P); P.on = v; }
     const near = Math.max(0, 1 - Math.hypot(P.x - M.x, P.y - M.y) / 260); n.style.transform = `translate(${P.x.toFixed(1)}px,${P.y.toFixed(1)}px)`; n.style.opacity = P.on ? String(Math.min(1, touch ? 0.75 : intro ? 0.9 : near * 1.8)) : '0'; }

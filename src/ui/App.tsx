@@ -28,7 +28,7 @@ export function App() {
   useEffect(() => {
     paint(); const p = probe(); if (!p.ok) { set({ phase: 'failed', error: 'webgl' }); return; }
     let s: Stage; try { s = new Stage(canvas.current!); } catch { set({ phase: 'failed', error: 'webgl' }); return; }
-    bind(s); (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) s.setTier(1); const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
+    bind(s); s.flip = get().flip; (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) s.setTier(1); const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
     onProgress((d, n) => set({ progress: n ? d / n : 0 }));
     let lt = -1; s.onTime = (t) => { if (Math.abs(t - lt) > 0.0004) { lt = t; set({ t, s: s.s }); } }; s.onEnd = () => set({ playing: false }); s.onTier = (tier) => set({ tier }); s.onFrame = (dt) => { witness(dt); track(); room.move(s.speed, s.t); };
     canvas.current!.addEventListener('webglcontextlost', (e) => { e.preventDefault(); set({ phase: 'failed', error: 'lost' }); });
@@ -41,15 +41,17 @@ export function App() {
   useEffect(() => {
     const el = canvas.current!; let g: null | { x: number; y: number; x0: number; y0: number; far: number; touch: boolean; id: number } = null, lastPick = 0;
     const play = () => get().phase === 'play' && !get().board, live = () => stage && (play() || get().phase === 'title');
+    const at = (e: PointerEvent): [number, number] => [Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1))];
     const move = (e: PointerEvent) => {
-      if (!live()) return; const s = get(); if (e.pointerType !== 'touch') { stage.mx = Math.max(-1, Math.min(1, (e.clientX / innerWidth) * 2 - 1)); stage.my = Math.max(-1, Math.min(1, (e.clientY / innerHeight) * 2 - 1)); stage.touch(); if (play()) didLook(); }
+      if (!live()) return; const s = get(); // over a panel or a button the view holds still; while dragging, only the drag turns it
+      const free = !!g || e.target === el || s.phase === 'title', [x, y] = at(e); if (e.pointerType !== 'touch' && free) { if (g && g.far > 6) stage.aim(stage.held, y); else stage.aim(x, y); if (play()) didLook(); }
       if (g && e.pointerId === g.id) { const dx = e.clientX - g.x, dy = e.clientY - g.y; g.x = e.clientX; g.y = e.clientY; g.far += Math.hypot(dx, dy); if (g.far > 6 && play()) { stage.dragX -= dx * (g.touch ? 0.34 : 0.24); stage.touch(); if (g.touch && Math.abs(e.clientY - g.y0) > 18) scrub(-dy / 1500); if (s.hover) set({ hover: null }); } return; }
-      if (e.pointerType === 'touch' || !play() || e.target !== el) return; const n = performance.now(); if (n - lastPick < 45) return; lastPick = n; const id = under(e.clientX, e.clientY); if (id !== (s.hover?.id ?? null) || id) set({ hover: id && id !== s.id ? { id, x: e.clientX, y: e.clientY } : null });
+      if (e.pointerType === 'touch' || !play() || e.target !== el) return; const n = performance.now(); if (n - lastPick < 45) return; lastPick = n; const id = under(e.clientX, e.clientY); stage.calm = !!id && id !== s.id; if (id !== (s.hover?.id ?? null) || id) set({ hover: id && id !== s.id ? { id, x: e.clientX, y: e.clientY } : null });
     };
-    const down = (e: PointerEvent) => { if (!live() || e.button > 0) return; g = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, touch: e.pointerType === 'touch', id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch { /* a scripted pointer */ } };
-    const up = (e: PointerEvent) => { const k = g; g = null; if (!k || !play() || k.far > (k.touch ? 12 : 6)) return; const id = under(e.clientX, e.clientY); if (id) open(id); else if (get().mode === 'focus') back(); };
+    const down = (e: PointerEvent) => { if (!live() || e.button > 0) return; stage.held = at(e)[0]; g = { x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, far: 0, touch: e.pointerType === 'touch', id: e.pointerId }; try { el.setPointerCapture(e.pointerId); } catch { /* a scripted pointer */ } };
+    const up = (e: PointerEvent) => { const k = g; g = null; if (k && !k.touch && k.far > 6 && stage) stage.aimAfterDrag(...at(e)); if (!k || !play() || k.far > (k.touch ? 12 : 6)) return; const id = under(e.clientX, e.clientY); if (id) open(id); else if (get().mode === 'focus') back(); };
     const wheel = (e: WheelEvent) => { if ((e.target as HTMLElement).closest?.('.slip, .board, .pop, select')) return; e.preventDefault(); if (!play() || e.ctrlKey) return; const u = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? innerHeight : 1; scrub(Math.max(-0.05, Math.min(0.05, (e.deltaY * u) / 3400))); };
-    const leaveEl = () => { if (get().hover) set({ hover: null }); };
+    const leaveEl = () => { if (stage) stage.calm = false; if (get().hover) set({ hover: null }); };
     const key = (e: KeyboardEvent) => {
       const s = get(), t = e.target as HTMLElement; if (s.phase === 'title' && e.key === 'Enter' && t.tagName !== 'BUTTON') { begin(); return; } if (s.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { back(); return; } if (s.board || /INPUT|TEXTAREA/.test(t.tagName)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowRight' ? 1 : -1; e.preventDefault(); if (e.shiftKey) jump(d); else scrub(d * 0.012); }

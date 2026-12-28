@@ -16,8 +16,8 @@ Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are 
 
 | Do this | To |
 | --- | --- |
-| Move the mouse | Look around |
-| Drag | Turn further round |
+| Move the mouse | Look around: up shows what is higher, down shows what is lower |
+| Drag sideways | Turn further round |
 | Scroll up, or down | Turn time back, or forward |
 | Click anything | Zoom in and read about it |
 | "Switch to ... view" or `V` | See the robbery from there |
@@ -25,6 +25,8 @@ Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are 
 | Space | Let time run, or stop it |
 | `B` | Open the case file |
 | Esc | Go back |
+
+If you like up and down the other way round, turn on **Flip up and down when looking** in the settings at the top right.
 
 On a phone, drag sideways to turn and drag down to go back in time.
 
@@ -81,10 +83,10 @@ Left out:
 
 No paid component was needed.
 
-Everything else in the 3D scene (the hall, the props, the money, the glass, the dye cloud, the light and the way people move) was made for this project. The people are from Microsoft's Rocketbox library. All notices are in `THIRD-PARTY.md`.
+Everything else in the 3D scene (the hall, the props, the money, the glass, the dye cloud, the light, the masks and what each person does) was made for this project. The people are from Microsoft's Rocketbox library. Their walking, running and breathing start from recordings in the same library, and every footstep, hand and look on top of that was planned here. All notices are in `THIRD-PARTY.md`.
 
 ## What is not perfect
 
-- The people are game characters, not scans. From across the hall they read as real. Up close, hair, fingers and folded cloth give them away.
-- It was tested in Chrome without a graphics card, so every screen was checked but the real speed on a laptop was not measured. The scene draws about 550,000 triangles a frame.
+- The people are game characters, not scans. From across the hall they read as real. Up close, hair, fingers and folded cloth give them away. Their faces show fear and strain only a little; most of it is in how they stand, move and look.
+- It was tested in Chrome without a graphics card, so every screen was checked but the real speed on a laptop was not measured. The scene draws about 620,000 triangles a frame.
 - Sound is made in the browser: a room tone, the burst, the glass and the shots (played backwards when you go back). Nobody speaks.

@@ -1,4 +1,4 @@
-/* From Bencho (https://bencho.dev), MIT licence, © Lorenzo Cabra. Changed: label and onConfirm props, Enter key, inline icons. */
+/* From Bencho (https://bencho.dev), MIT licence, © Lorenzo Cabra. Changed: label and onConfirm props, Enter key, inline icons, a more forgiving end point. */
 import { useEffect, useRef, useState } from "react";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import "./SlideConfirm.css";
@@ -149,7 +149,7 @@ export function SlideConfirm({
      trigger by knocking the handle, which is the single thing
      the gesture exists to prevent. The only honest answer is
      the end of the track, so the end is what it is. */
-  const mark = TRAVEL;
+  const mark = TRAVEL * 0.94;
 
   /* ── SPEED, and deliberately not Bounce ──────────────────
      There was a Bounce knob and it had to go, for the reason
@@ -372,7 +372,9 @@ export function SlideConfirm({
        the whole way in one frame. Taken at the first move, that
        move asks for exactly the position the handle already
        has, and every one after it is a delta. */
-    grip.current = { id: e.pointerId, grab: null, moved: false };
+    const off = local(e.clientX) - x.get();
+    /* pressed on the handle itself: the offset is known already, so a quick flick loses nothing */
+    grip.current = { id: e.pointerId, grab: off >= 0 && off <= GRIP + PAD ? off : null, moved: false };
     setHeld(true);
     /* it throws if the id is not a live pointer — a synthetic
        event from a test or a rehearsal is exactly that — and

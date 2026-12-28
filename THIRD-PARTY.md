@@ -4,7 +4,7 @@
 
 | Part | Copyright | Where |
 | --- | --- | --- |
-| Microsoft Rocketbox avatars (the eight people; their movement here is new) | (c) 2020 Microsoft | `public/assets/` |
+| Microsoft Rocketbox avatars (the eight people; their walking, running and breathing start from its recordings, the rest of their movement is new) | (c) 2020 Microsoft | `public/assets/` |
 | Componentry: Magnetic dock, Annotated text | (c) 2026 Harsh Jadhav | `src/vendor/componentry/` |
 | Bencho: Time scrubber, Slide to confirm, sounds | (c) 2026 Lorenzo Cabra | `src/vendor/bencho/` |
 | Fancy Components: Vertical cut reveal, Scramble in | (c) 2024 Daniel Petho | `src/vendor/fancy/` |
