@@ -1,0 +1,7 @@
+BLACKBOX
+
+1. Double-click BLACKBOX.html. It opens in your browser.
+2. Nothing to install, and no internet needed.
+
+Chrome or Edge on a computer with a mouse works best.
+The rest is in README.md. SOLUTION.md gives the story away.

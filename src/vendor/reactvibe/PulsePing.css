@@ -1,0 +1,9 @@
+/* After PulsePing from ReactVibe (MIT licence) */
+.ping { position: relative; display: block; }
+.ping i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, #fff6e2, #f3c98a, #fff6e2 60%, #e9a94b, #fff6e2); box-shadow: 0 0 0 1.5px rgba(16, 24, 22, 0.55), 0 1px 5px rgba(0, 0, 0, 0.45); animation: ping-turn 9s linear infinite; }
+.ping b { position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid #ffe9c2; opacity: 0; animation: ping-open 3.8s ease-out var(--d) infinite; }
+.ping[data-found] i { background: #dfe6da; opacity: 0.72; animation: none; }
+.ping[data-found] b { display: none; }
+@keyframes ping-turn { to { rotate: 360deg; } }
+@keyframes ping-open { 0% { opacity: 0; scale: 0.55; } 18% { opacity: 0.85; } 60%, 100% { opacity: 0; scale: 1.75; } }
+@media (prefers-reduced-motion: reduce) { .ping i, .ping b { animation: none; } }

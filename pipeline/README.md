@@ -1,0 +1,13 @@
+# How the scene was made
+
+These scripts are kept so the models and movement can be changed. They are not needed to run the page.
+
+They ran in this order, with Blender 5.3 as a Python module, and expect a working folder at `~/work`:
+
+1. `export_chars.py`: the Rocketbox people to compact models.
+2. `room.py`, `props.py`, `lib3d.py`, `tex.py`, `mktex.py`, `mktex2.py`: the hall, every prop and every texture. The `flipfix` and `floorfix` files are small repairs to the hall.
+3. `env.py`, `lights.py`, `bake.py`, then the `rebake` and `lm` files: the baked sunlight and reflections.
+4. `cast.py`, `rig.py`, `choreo.py`, `acts.py`: who does what, and when. `gen.sh` turns that into `anim.bin`.
+5. `expglb.py`, `enc.py`, `assets.sh`: packing everything into `public/assets/`.
+
+`acts.py` holds the timing of the whole robbery, in seconds after 10:46:24. It gives the story away.

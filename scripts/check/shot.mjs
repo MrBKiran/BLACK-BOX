@@ -1,0 +1,10 @@
+import chromium from '@sparticuz/chromium'; import puppeteer from 'puppeteer-core'; import fs from 'fs'; import {execSync} from 'child_process';
+// node shot.mjs out.png cols '[{"t":48,"mode":"orbit"},...]' [w h q]
+const [,,out,cols,js,W='960',H='540',Q='2']=process.argv; const L=JSON.parse(fs.existsSync(js)?fs.readFileSync(js,'utf8'):js);
+const b=await puppeteer.launch({executablePath:await chromium.executablePath(),headless:'shell',protocolTimeout:240000,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist'],defaultViewport:{width:+W,height:+H}});
+const p=await b.newPage(); let nerr=0; p.on('console',m=>{const t=m.type(); if((t==='error'||t==='warn')&&nerr++<14)console.log(t,m.text().slice(0,900))}); p.on('pageerror',e=>console.log('PE',e.message));
+const t0=Date.now(); await p.goto('http://localhost:5173/debug.html?q='+Q); await p.waitForFunction('window.ready',{timeout:200000}); console.log('load',Date.now()-t0); await p.evaluate(()=>{window.bb.paused=true});
+let i=0; const F=[]; for(const s of L){ const t1=Date.now(); await p.evaluate(a=>{ if(a.cam){ const S=window.bb; S.still({t:a.t}); S.cam.position.fromArray(a.cam); S.cam.fov=a.fov??50; S.cam.lookAt(...a.to); S.cam.updateProjectionMatrix(); S.cam.updateMatrixWorld(); S.post.look.focus=a.focus??4; S.post.look.aperture=a.ap??0; S.render(); } else window.bb.still(a); const gl=window.bb.r.getContext(); gl.finish(); },s); const f=`/tmp/s_${process.pid}_${i++}.png`; await p.screenshot({path:f}); F.push(f); if(process.env.V) console.log(JSON.stringify(s),Date.now()-t1)}
+if(process.env.EV) console.log(JSON.stringify(await p.evaluate(process.env.EV)));
+await b.close(); const n=+cols,w=n===1?+W:n===2?800:n===3?640:480,h=Math.round(w*H/W);
+execSync(`ffmpeg -y -loglevel error ${F.map(f=>`-i ${f}`).join(' ')} -filter_complex "${F.map((_,k)=>`[${k}]scale=${w}:${h}[a${k}]`).join(';')};${F.map((_,k)=>`[a${k}]`).join('')}${F.length>1?`xstack=inputs=${F.length}:layout=${F.map((_,k)=>`${(k%n)*w}_${Math.floor(k/n)*h}`).join('|')}`:'null'}" -frames:v 1 ${out}`); F.forEach(f=>fs.unlinkSync(f));
