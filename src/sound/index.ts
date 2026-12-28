@@ -38,7 +38,7 @@ class Room {
   }
   stop() { this.on = false; const c = this.c; if (!c) return; this.e?.fade(false, 0.08); clearTimeout(this.hold); this.hold = window.setTimeout(() => { if (!this.on) void c.suspend(); }, 700); }
   /** Clicking a person while time stands still brings back the last thing they said out loud. */
-  person(id: string) { if (!PERSON.has(id) || this.still < 0.25) return; const t = this.stage!.t, l = [...LINES].reverse().find((x) => x.who === id && x.t <= t + 0.01 && (!x.near || t - x.t < 5)); this.rep = l ? { line: l, until: 0 } : null; this.wait = l ? 0.85 : 0; }
+  person(id: string) { if (!PERSON.has(id) || this.still < 0.25) return; const t = this.stage!.t, said = [...LINES].reverse().filter((x) => x.who === id && x.t <= t + 0.01), l = said.find((x) => !x.near || t - x.t < 5) ?? said[0]; this.rep = l ? { line: l, until: 0 } : null; this.wait = l ? 0.85 : 0; }
   hush() { this.rep = null; }
   tick(dt: number) {
     const s = this.stage; if (!s) return; const t = s.t, g = get(), now = performance.now() / 1000;

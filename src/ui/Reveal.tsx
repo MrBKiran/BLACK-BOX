@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { CLUES } from '../case/case';
+import { CLUES, ENTITIES } from '../case/case';
 import { clockText } from '../case/clock';
 import { again, finish, REVEAL, stage } from '../actions';
 import { get, set, use } from '../state';
@@ -25,6 +25,6 @@ export function Closed() {
   const found = use((s) => s.found.length), seen = use((s) => s.seen.length), n = Object.keys(CLUES).length, [strong] = useState(() => get().strong);
   return <motion.section className="closed" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}><div className="paper closed-slip"><h1>Case closed</h1>
     <p>He planned for a bullet. He did not plan for who would fire it.</p>
-    <dl><div><dt>Evidence found</dt><dd>{found} of {n}</dd></div><div><dt>People and objects examined</dt><dd>{seen} of 31</dd></div><div><dt>Your proof</dt><dd>{strong ? 'It holds' : 'It was a good guess'}</dd></div></dl>
+    <dl><div><dt>Evidence found</dt><dd>{found} of {n}</dd></div><div><dt>People and objects examined</dt><dd>{seen} of {ENTITIES.length}</dd></div><div><dt>Your proof</dt><dd>{strong ? 'It holds' : 'It was a good guess'}</dd></div></dl>
     <div className="row"><button className="btn btn-ink" onClick={() => set({ phase: 'play' })}>Keep looking around</button><button className="btn btn-line" onClick={again}>Start over</button></div></div></motion.section>;
 }

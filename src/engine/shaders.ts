@@ -17,6 +17,9 @@ export const G = {
   cut: { value: 0 },
   /** seen through someone's eyes, their own sleeve does not fill the picture */
   own: { value: 0 },
+  /** the soft light that a close-up brings with it, and where it comes from (in view space) */
+  fill: { value: new THREE.Vector3() },
+  fillDir: { value: new THREE.Vector3(-0.5, 0.55, 0.67).normalize() },
 };
 
 const DECODE = /* glsl */`

@@ -13,14 +13,14 @@ export async function loadHall() {
   const nrm = (v: number) => new THREE.Vector2(v, -v);
   const dial = toTexture(clockDial());
   const M: Record<string, THREE.MeshStandardMaterial> = {
-    floor: S({ map: floorC, roughnessMap: floorR, roughness: 1 }), verde: S({ map: verde, roughness: 0.24 }), cream: S({ map: cream, roughness: 0.42 }), black: S({ map: black, roughness: 0.24 }),
+    floor: S({ color: 0xece6da, map: floorC, roughnessMap: floorR, roughness: 1 }), verde: S({ map: verde, roughness: 0.24 }), cream: S({ map: cream, roughness: 0.42 }), black: S({ map: black, roughness: 0.24 }),
     stone: S({ map: stoneC, normalMap: stoneN, normalScale: nrm(0.8), roughness: 0.8 }), plaster: S({ map: plaster, roughness: 0.92 }), walnut: S({ map: walnutC, normalMap: walnutN, normalScale: nrm(0.14), roughness: 0.36 }),
-    boxes: S({ map: boxC, normalMap: boxN, normalScale: nrm(1), roughness: 0.42, metalness: 0.75 }), leather: S({ color: 0x1f3a30, normalMap: leatherN, normalScale: nrm(0.6), roughness: 0.55 }), cloth: S({ color: 0x5a1422, normalMap: weaveN, normalScale: nrm(0.5), roughness: 0.95 }),
+    boxes: S({ map: boxC, normalMap: boxN, normalScale: nrm(1), roughness: 0.42, metalness: 0.75 }), leather: S({ color: 0x1b3029, normalMap: leatherN, normalScale: nrm(0.35), roughness: 0.5 }), cloth: S({ color: 0x5a1422, normalMap: weaveN, normalScale: nrm(0.5), roughness: 0.95 }),
     steel: S({ color: 0x8c8e92, roughness: 0.34, metalness: 0.85, roughnessMap: brush }), dark: S({ color: 0x16171a, roughness: 0.5 }), greenglass: S({ color: 0x0b4a34, roughness: 0.08, emissive: 0x0a5c3c, emissiveIntensity: 0.35 }),
     paper: S({ color: 0xe6e0cd, roughness: 0.9 }), soil: S({ color: 0x1d140e, roughness: 1 }), lampglow: S({ color: 0x000000, emissive: 0xffc98a, emissiveIntensity: 5.2 }),
   };
   const metal: Record<string, THREE.MeshStandardMaterial> = {
-    brass: S({ color: 0xc89a4e, roughness: 0.26, metalness: 1 }), steel: S({ color: 0x9a9da2, roughness: 0.3, metalness: 1, roughnessMap: brush }), darkmetal: S({ color: 0x17181b, roughness: 0.45, metalness: 0.8 }), dark: S({ color: 0x111113, roughness: 0.5 }),
+    brass: S({ color: 0xb98f4f, roughness: 0.30, metalness: 1, roughnessMap: brush }), steel: S({ color: 0x9a9da2, roughness: 0.3, metalness: 1, roughnessMap: brush }), darkmetal: S({ color: 0x17181b, roughness: 0.45, metalness: 0.8 }), dark: S({ color: 0x111113, roughness: 0.5 }),
   };
   const root = new THREE.Group(); let floor: THREE.Mesh | null = null; const solid: THREE.Mesh[] = [];
   for (const [k, m] of Object.entries(M)) if (k !== 'lampglow') bakedLight(m, lm, { floor: k === 'floor', cut: k === 'boxes' });
@@ -70,9 +70,20 @@ function skyMat(name: string) {
     fragmentShader: `varying vec3 w; uniform float uPolice;
       float h(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); }
       float n(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y); }
+      float fb(vec2 p){ return n(p)*.5+n(p*2.1+7.)*.27+n(p*4.3+3.)*.15+n(p*8.9)*.08; }
       void main(){ vec3 c;
-        ${lane ? `vec2 b=vec2(w.z*4.,w.y*12.); b.x+=.5*mod(floor(b.y),2.); vec2 q=fract(b); float m=smoothstep(.0,.06,q.x)*smoothstep(1.,.94,q.x)*smoothstep(.0,.14,q.y)*smoothstep(1.,.86,q.y); c=mix(vec3(.05,.047,.043),vec3(.13,.075,.055)*(.7+.6*h(floor(b))),m)*(.5+.18*w.y); c+=vec3(.05,.16,1.)*uPolice*(1.1+1.6*exp(-abs(w.z-3.4)*.55))*(.25+m*.6);`
-        : `float t=clamp((w.y+1.)/8.,0.,1.); float u=abs(w.x)>11.?w.z:w.x; float roof=2.7+1.1*step(.42,fract(u*.115+.13))+.7*step(.6,fract(u*.31)); float b=smoothstep(roof+.05,roof-.05,w.y); vec2 g=vec2(u*1.05,w.y*1.15); vec2 f=fract(g); float win=step(.28,f.x)*step(f.x,.72)*step(.25,f.y)*step(f.y,.8);
-          vec3 sky=mix(vec3(1.35,1.28,1.12),vec3(.95,1.12,1.42),t)*2.7; vec3 bl=mix(vec3(.62,.60,.58),vec3(.40,.44,.50),win)*(1.1+.25*n(g*.7)); c=mix(sky,bl*1.55,b);`}
+        ${lane ? `// an alley: weathered brick, soot under the ledges, a drainpipe, and one blue lamp turning somewhere to the left
+          vec2 b=vec2(w.z/.225,w.y/.075); float row=floor(b.y); b.x+=.5*mod(row,2.)+.06*sin(row*1.7); vec2 id=floor(b),q=fract(b); vec2 aw=fwidth(b)*1.2+.001; vec2 e=min(q,1.-q)*vec2(.225,.075); float far=clamp(max(aw.x,aw.y)*1.1,0.,1.);
+          float edge=min(e.x,e.y)+(.0022*(n(w.zy*120.)-.5)), m=mix(smoothstep(.0035,.0068+fwidth(edge),edge),.84,far); float r1=h(id),r2=h(id+17.);
+          vec3 br=mix(vec3(.150,.066,.046),vec3(.092,.052,.044),r1); br=mix(br,vec3(.165,.100,.070),step(.86,r2)); br=mix(br,vec3(.045,.034,.032),step(.93,r1)); br*=.78+.44*fb(w.zy*vec2(9.,14.)+r1*9.);
+          vec3 mo=vec3(.135,.125,.112)*(.7+.5*n(w.zy*30.)); c=mix(mo,br,m); float soot=smoothstep(.35,.85,fb(vec2(w.z*1.7,w.y*.35)+2.)); c*=mix(1.,.45,soot); c=mix(c,c*vec3(.72,.86,.66),smoothstep(1.4,.2,w.y)*.6);
+          float px=abs(w.z-1.05)-.055; float pipe=smoothstep(.004,-.004,px); float s1=clamp((w.z-.995)/.11,0.,1.); vec3 pc=vec3(.040,.045,.048)*(.4+2.2*pow(sin(3.14159*s1),2.)); c=mix(c*(1.-.45*smoothstep(.13,.0,px)*(1.-pipe)),pc,pipe);
+          c*=(.62+.20*w.y); vec2 lp=vec2(3.7,2.6); float d=length((w.zy-lp)*vec2(.55,.8)); vec3 blue=vec3(.10,.26,1.); float lit=exp(-d*d*.55)*1.5+.22; c+=blue*uPolice*lit*(.10+1.9*dot(c,vec3(.5)));`
+        : `// a pale street, nearly burnt out by the morning: a terrace with cornices and sash windows, and a taller block lost in the haze behind it
+          float t=clamp((w.y+1.)/8.,0.,1.); bool side=abs(w.x)>11.; float u=side?w.z:w.x; vec3 sky=mix(vec3(1.42,1.30,1.10),vec3(.98,1.12,1.36),t)*2.9; c=sky;
+          float u2=u*.62+3.; float r0=4.1+1.5*step(.45,h(vec2(floor(u2*.21),4.)))+.4*step(.5,fract(u2*.55)); float b0=smoothstep(r0+.10,r0-.10,w.y); vec2 f0=fract(vec2(u2*2.4,w.y*2.1)); float w0=smoothstep(.22,.32,f0.x)*smoothstep(.78,.68,f0.x)*smoothstep(.2,.3,f0.y)*smoothstep(.85,.75,f0.y); c=mix(c,mix(sky*.86,vec3(.92,.96,1.05),.55)*(1.-.10*w0),b0*.85);
+          float k=floor(u/3.1), fu=fract(u/3.1); float roof=2.75+.55*h(vec2(k,1.)); float b1=smoothstep(roof+.03,roof-.03,w.y); vec3 wall=mix(vec3(.80,.74,.66),vec3(.70,.70,.68),h(vec2(k,2.)))*(.94+.12*fb(vec2(u,w.y)*3.)); wall*=1.-.30*smoothstep(.018,.0,abs(w.y-roof+.16))-.18*smoothstep(.012,.0,abs(w.y-roof+.34)); wall*=mix(.72,1.,smoothstep(.0,.02,min(fu,1.-fu)));
+          vec2 g=vec2(fu*3.,(w.y+.35)/.98); vec2 f=fract(g); float hx=abs(f.x-.5),hy=abs(f.y-.52); float fr=smoothstep(.235,.225,hx)*smoothstep(.335,.325,hy), gl=smoothstep(.205,.195,hx)*smoothstep(.305,.295,hy); gl*=1.-smoothstep(.016,.008,abs(f.x-.5))-smoothstep(.02,.01,abs(f.y-.52))*step(.016,abs(f.x-.5)); float sill=smoothstep(.27,.26,hx)*smoothstep(.02,.012,abs(f.y-.165)); vec3 gc=mix(vec3(.30,.34,.38),vec3(.86,.95,1.05),smoothstep(.2,.9,f.y+.35*n(floor(g)+f*1.3))); gc=mix(gc,vec3(.82,.76,.66),step(.72,h(floor(g)+k*7.))*step(.45,f.y)); wall=mix(wall,vec3(.93,.91,.87),max(fr,sill)); wall*=1.-.25*smoothstep(.05,.0,f.y-.86)*step(.86,f.y)*step(hx,.24); wall=mix(wall,gc,clamp(gl,0.,1.));
+          c=mix(c,mix(wall*1.55,sky*.80,.20+.10*t),b1); float road=smoothstep(-.10,-.4,w.y); c=mix(c,vec3(1.25,1.2,1.12),road*.8);`}
         gl_FragColor=vec4(c,1.); }` });
 }

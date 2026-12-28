@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import type { World } from './world';
-import { PEOPLE, T_38, T_9MM, T_CUP } from './world';
+import { LOW, PEOPLE, T_38, T_9MM, T_CUP } from './world';
 
 /** Where every entity is, how close to look at it, and what it can see. */
 export interface View { p: THREE.Vector3; q: THREE.Quaternion; fov: number; near?: number }
-export interface Spot { id: string; person?: boolean; r: number; dist: number; fov?: number; lift: number; yaw: number; at(t: number, o: THREE.Vector3): THREE.Vector3; view(t: number, o: View): void; look?: [number, number] }
+export interface Spot { id: string; person?: boolean; r: number; dist: number; fov?: number; lift: number; yaw: number; at(t: number, o: THREE.Vector3): THREE.Vector3; view(t: number, o: View): void; look?: [number, number]; /** how much light a close-up brings with it */ fill?: number }
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z); const D = Math.PI / 180;
 const m4 = new THREE.Matrix4(), UP = V(0, 1, 0), a = V(), b = V(), qq = new THREE.Quaternion();
 const FLIP = new THREE.Quaternion().setFromAxisAngle(UP, Math.PI);           // things face +z, cameras face -z
@@ -12,11 +12,13 @@ export const aim = (o: View, from: THREE.Vector3, to: THREE.Vector3, up = UP) =>
 
 export function buildSpots(w: World): Record<string, Spot> {
   const S: Record<string, Spot> = {}, P = w.prop; const add = (s: Spot) => (S[s.id] = s);
+  /** Someone lying down or hidden needs a camera that knows where there is room. */
+  const CAM: Record<string, Partial<Spot>> = { walter: { dist: 1.7, lift: 0.5, yaw: 215 }, grace: { dist: 1.8, lift: 0.38, yaw: 150 }, arjun: { dist: 1.7, lift: 0.34, yaw: -8 }, helen: { dist: 1.3, lift: 0.17, yaw: -20 }, kit: { dist: 1.8, lift: 0.18, yaw: -40, fill: 0.6 }, samuel: { dist: 1.9, lift: 0.1, yaw: 78, fill: 0.5 }, nina: { dist: 1.75, lift: 0.05, yaw: -60 } };
   for (const id of PEOPLE) {
-    const A = w.actors[id]; const low = id === 'leo' || id === 'pell';
+    const A = w.actors[id]; const low = LOW.has(id);
     add({ id, person: true, r: 0.5, dist: low ? 1.9 : 2.0, lift: 0.12, yaw: NaN, look: [55, 30],
       at: (_t, o) => { A.chest.getWorldPosition(o); A.head.getWorldPosition(a); return o.lerp(a, 0.55); },
-      view: (_t, o) => { A.eyeL.getWorldPosition(o.p); A.eyeR.getWorldPosition(a); o.p.lerp(a, 0.5); A.look(o.q); o.p.add(a.set(0, 0, 0.012).applyQuaternion(o.q)); o.q.multiply(FLIP); o.fov = 68; o.near = 0.045; } });
+      view: (_t, o) => { A.eyeL.getWorldPosition(o.p); A.eyeR.getWorldPosition(a); o.p.lerp(a, 0.5); A.look(o.q); o.p.add(a.set(0, 0, 0.012).applyQuaternion(o.q)); o.q.multiply(FLIP); o.fov = 68; o.near = 0.045; }, ...CAM[id] });
   }
   const st = (id: string, p: THREE.Vector3, dist: number, yaw: number, lift: number, r: number, from: THREE.Vector3, to: THREE.Vector3 | ((t: number) => THREE.Vector3), fov = 70, x: Partial<Spot> = {}) => add({ id, r, dist, yaw, lift, at: (_t, o) => o.copy(p), view: (t, o) => { aim(o, from, typeof to === 'function' ? to(t) : to); o.fov = fov; }, ...x });
   const pr = (key: string, off: THREE.Vector3, o: THREE.Vector3) => o.copy(off).applyQuaternion(P[key].quaternion).add(P[key].position);
@@ -27,7 +29,7 @@ export function buildSpots(w: World): Record<string, Spot> {
   add({ id: 'duffel', r: 0.27, dist: 1.5, yaw: NaN, lift: 0.4, at: (_t, o) => o.copy(P.duffel.position), look: [60, 40],
     view: (t, o) => { const u = Math.min(1, Math.max(0, (t - 32.6) / 1.1)); pr('duffel', V(0.05, 0.31 - 0.11 * u, 0.10 - 0.32 * u), a); b.set(0.55, 0.16, 1).normalize().lerp(V(0, 0.12, -1), u).normalize(); if (u > 0) b.applyQuaternion(P.duffel.quaternion); aim(o, a.clone(), a.clone().add(b)); o.fov = 82; } });
   st('tray', V(1.72, 1.09, -2.74), 0.72, 12, 0.42, 0.17, V(1.60, 1.20, -2.86), (t) => (t > 25 && t < 32 ? V(1.34, 1.42, -2.0) : V(0.6, 1.5, 0.4)), 78);
-  add({ id: 'case', r: 0.2, dist: 0.95, yaw: NaN, lift: 0.1, at: (_t, o) => pr('case', V(0, -0.15, 0), o), look: [70, 35],
+  add({ id: 'case', fill: 0.85, r: 0.2, dist: 0.95, yaw: NaN, lift: 0.1, at: (_t, o) => pr('case', V(0, -0.15, 0), o), look: [70, 35],
     view: (t, o) => { pr('case', V(0, -0.12, 0), a); if (t < 30.45) aim(o, a.clone().add(V(0.05, 0.1, 0.12)), V(6.45, 1.5, -9)); else { const who = t < 36.12 ? 'ines' : 'voss'; w.actors[who].look(qq); w.actors[who].flat(qq); b.set(t < 36.12 ? -0.1 : 0.14, 0, 0.24).applyQuaternion(qq); aim(o, a.clone().add(b), a.clone().add(b).add(V(0, 0.06, 1).applyQuaternion(qq))); } o.fov = 74; } });
   const bullet = (id: string, k: 'shot9' | 'shot38', gun: string, t0: number, yaw: number) => add({ id, r: 0.05, dist: 0.30, yaw, lift: 0.10, look: [35, 25], fov: 34, at: (t, o) => (t >= t0 ? o.copy(w[k].pos) : P[gun].visible ? pr(gun, V(0, 0.053, 0.10), o) : w.actors.ines.chest.getWorldPosition(o)),
     view: (t, o) => { const s = w[k]; if (t >= t0) { a.copy(s.pos).addScaledVector(s.dir, -0.17).add(V(0, 0.035, 0)); aim(o, a.clone(), a.clone().addScaledVector(s.dir, 2).add(V(0, -0.02, 0))); } else if (P[gun].visible) { aim(o, pr(gun, V(0, 0.088, -0.02), a).clone(), pr(gun, V(0, 0.075, 3), b)); } else { w.actors.ines.look(qq); w.actors.ines.chest.getWorldPosition(a); a.add(b.set(0, 0, 0.2).applyQuaternion(qq)); aim(o, a.clone(), a.clone().add(b.set(0, 0, 1).applyQuaternion(qq))); } o.fov = 56; o.near = 0.02; } });

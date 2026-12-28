@@ -17,6 +17,10 @@ for w in who:
     arm=[o for o in bpy.data.objects if o.type=='ARMATURE'][0]
     ms=[o for o in bpy.data.objects if o.type=='MESH']
     print(w,[ (m.name,len(m.data.vertices),[x.name for x in m.data.materials]) for m in ms], [o.name for o in bpy.data.objects if o.type not in('MESH','ARMATURE')])
+    for m in ms:   # no spectacles: their lenses are a flat picture
+        gi=[i for i,x in enumerate(m.data.materials) if 'glasses' in x.name.lower()]
+        if gi:
+            import bmesh; bm=bmesh.new(); bm.from_mesh(m.data); bmesh.ops.delete(bm,geom=[f for f in bm.faces if f.material_index in gi],context='FACES'); bm.to_mesh(m.data); bm.free(); m.data.materials.pop(index=gi[0])
     for m in ms:
         if m.data.shape_keys:
             kb=m.data.shape_keys.key_blocks; import numpy as np

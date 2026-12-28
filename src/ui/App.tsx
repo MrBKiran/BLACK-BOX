@@ -28,7 +28,7 @@ export function App() {
   useEffect(() => {
     paint(); const p = probe(); if (!p.ok) { set({ phase: 'failed', error: 'webgl' }); return; }
     let s: Stage; try { s = new Stage(canvas.current!); } catch { set({ phase: 'failed', error: 'webgl' }); return; }
-    bind(s); room.bind(s); s.flip = get().flip; (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) s.setTier(1); const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
+    bind(s); room.bind(s); s.flip = get().flip; (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) { s.setTier(1); s.top = 1; } const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
     onProgress((d, n) => set({ progress: n ? d / n : 0 }));
     let lt = -1; s.onTime = (t) => { if (Math.abs(t - lt) > 0.0004) { lt = t; set({ t, s: s.s }); } }; s.onEnd = () => set({ playing: false }); s.onTier = (tier) => set({ tier }); s.onFrame = (dt) => { witness(dt); track(); room.tick(dt); };
     canvas.current!.addEventListener('webglcontextlost', (e) => { e.preventDefault(); set({ phase: 'failed', error: 'lost' }); });

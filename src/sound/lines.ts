@@ -1,4 +1,4 @@
-/** What people say, and when: seconds after 10:46:24. Nobody names a name, and nobody knows more than the case lets them. Timings come from pipeline/sound. */
+/** What people say, and when: seconds after 10:46:24. Nobody names one of the crew, and nobody knows more than the case lets them. Timings come from pipeline/sound. */
 export interface Line { who: string; id: string; t: number; text: string; /** how long it takes to say */ len: number; /** under their breath: only heard, and captioned, up close */ near?: boolean }
 export const LINES: Line[] = [
   { who: 'voss', id: 'v1', t: 0.1, text: "Nobody move!", len: 1.16 },
@@ -15,7 +15,7 @@ export const LINES: Line[] = [
   { who: 'theo', id: 't7', t: 17.22, text: "Three.", len: 0.60, near: true },
   { who: 'pell', id: 'p1', t: 18.9, text: "Easy, son. Nobody’s going to try anything.", len: 2.66 },
   { who: 'dom', id: 'd3', t: 21.4, text: "Then keep still.", len: 1.32 },
-  { who: 'voss', id: 'v5', t: 23.0, text: "How long?", len: 0.64 },
+  { who: 'voss', id: 'v5', t: 23.0, text: "How long?", len: 0.88 },
   { who: 'theo', id: 't3', t: 23.9, text: "Nearly done. Nearly done.", len: 1.35 },
   { who: 'dom', id: 'd4', t: 25.35, text: "The radio. Slowly.", len: 1.06 },
   { who: 'pell', id: 'p2', t: 26.75, text: "All right. Take it.", len: 1.28 },
@@ -31,4 +31,19 @@ export const LINES: Line[] = [
   { who: 'wren', id: 'w2', t: 46.35, text: "Stop! Everybody stop!", len: 1.44 },
   { who: 'theo', id: 't6', t: 47.02, text: "Drop it! Drop the bag!", len: 1.58 },
   { who: 'dom', id: 'd7', t: 47.22, text: "Whoa! No, no!", len: 0.97 },
+  { who: 'grace', id: 'g1', t: 4.05, text: "Stay down, Walter. Stay down.", len: 2.03, near: true },
+  { who: 'marcus', id: 'k1', t: 4.4, text: "Okay. I’m down. I’m down.", len: 1.82, near: true },
+  { who: 'samuel', id: 's1', t: 8.42, text: "Do as they say, everybody.", len: 1.97 },
+  { who: 'kit', id: 'c1', t: 11.3, text: "I only started on Monday.", len: 1.67, near: true },
+  { who: 'nina', id: 'n1', t: 12.6, text: "Don’t breathe. Don’t breathe.", len: 2.03, near: true },
+  { who: 'helen', id: 'h1', t: 15.4, text: "Ninety-nine. Ninety-eight. Ninety-seven.", len: 2.52, near: true },
+  { who: 'nina', id: 'n2', t: 19.75, text: "Someone’s right there.", len: 1.52, near: true },
+  { who: 'walter', id: 'a1', t: 20.5, text: "Have they gone?", len: 0.97, near: true },
+  { who: 'grace', id: 'g2', t: 21.7, text: "No. Hush now.", len: 1.03, near: true },
+  { who: 'arjun', id: 'j1', t: 24.6, text: "I just came to pay my rent.", len: 1.44, near: true },
+  { who: 'samuel', id: 's2', t: 32.2, text: "It’s only money. It’s only money.", len: 1.89, near: true },
+  { who: 'kit', id: 'c2', t: 35.5, text: "Blue light. That’s the police.", len: 1.74, near: true },
+  { who: 'marcus', id: 'k2', t: 40.3, text: "Don’t look at them. Don’t look.", len: 1.24, near: true },
+  { who: 'arjun', id: 'j2', t: 42.8, text: "Please let this be over.", len: 1.56, near: true },
+  { who: 'grace', id: 'g3', t: 47.3, text: "Walter!", len: 0.68, near: true },
 ];

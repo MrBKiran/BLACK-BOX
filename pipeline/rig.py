@@ -114,6 +114,53 @@ class Pose:
         for j,suf in enumerate(('','1','2')):
             n=f'{S} Finger0{suf}'; i=s.i(n); f=a['Fh'][:,0]; ax=np.cross(a['Fh'][:,1],a['palm']); lax=s.r.rest[0][i].T@nrm(ax+0*f); sg=1; tgt=s.r.L0[i]@aa(lax,P[4]*sg*(.6 if j==0 else 1)); s.L[i]=slerpR(s.L[i],tgt,w)
         s.up()
+    def grasp(s,S,key,parts,pq,start=(-4,4,4),mx=(88,100,62),only=(1,2,3,4),thumb=(-30,58),r=None,w=1,tol=2e-3):
+        """Close a hand on something solid. Every finger bends joint by joint until it touches; `parts` are boxes and rods in
+        the object's own frame, pq its place. A hold that does not change is worked out once."""
+        if w<=0: return
+        if w<1: keep=s.L.copy()
+        a=s.r.arm[S]; ih=s.i(f'{S} Hand'); q,R=np.asarray(pq[0],float),np.asarray(pq[1],float); Gh=s.G[ih]; rel=np.concatenate([Gh.T@(q-s.P[ih]),(Gh.T@R).ravel()]); memo=s.r.__dict__.setdefault('held',{}); k=(S,key); r=r or (.0080 if s.r.t0[1]>.94 else .0072)
+        def sd(X):   # distance from the surface, smallest over the parts
+            X=(X-q)@R; m=np.full(len(X),9.)
+            for pt in parts:
+                if pt[0]=='box': d=np.abs(X-np.asarray(pt[1]))-np.asarray(pt[2]); m=np.minimum(m,np.linalg.norm(np.maximum(d,0),axis=1)+np.minimum(d.max(1),0))
+                else: A,B=np.asarray(pt[1],float),np.asarray(pt[2],float); u=np.clip(((X-A)@(B-A))/np.dot(B-A,B-A),0,1); m=np.minimum(m,np.linalg.norm(X-(A+u[:,None]*(B-A)),axis=1)-pt[3])
+            return m
+        if k in memo and np.abs(memo[k][0]-rel).max()<tol: sol=memo[k][1]
+        else:
+            sol={}
+            def chain(names,L):   # joint places down one finger, and its tip
+                G=Gh; P0=s.P[ih]; out=[]
+                for n,l in zip(names,L): i=s.i(n); P0=P0+G@s.r.t[i]; G=G@l; out.append((P0,G))
+                e=s.r.t[s.i(names[2])]; out.append((P0+G@(e*.86),G)); return [x[0] for x in out]
+            def touch(names,L,j): 
+                J=chain(names,L); T=np.linspace(.12,1,7)[:,None]; X=np.concatenate([J[c]*(1-T)+J[c+1]*T for c in range(j,3)]); rr=np.repeat([r*(1.06-.09*c) for c in range(j,3)],7); return (sd(X)-rr).min()
+            for f in only:
+                N=[f'{S} Finger{f}{x}' for x in('','1','2')]; ax=[s.r.rest[0][s.i(n)].T@a['ax'] for n in N]; fan=aa(s.r.rest[0][s.i(N[0])].T@a['palm'],(1 if S=='L' else -1)*(2.5-f)*1.2); an=list(start); mk=lambda an:[s.r.L0[s.i(n)]@(fan if c==0 else np.eye(3))@aa(ax[c],an[c]) for c,n in enumerate(N)]
+                while touch(N,mk(an),0)<0 and an[0]>-26: an[0]-=2
+                for j in range(3):
+                    while an[j]<mx[j]:
+                        an[j]+=2
+                        if touch(N,mk(an),j)<-.0006: an[j]-=2; break
+                for n,l in zip(N,mk(an)): sol[n]=l
+            if thumb:
+                N=[f'{S} Finger0{x}' for x in('','1','2')]; axw=nrm(np.cross(a['Fh'][:,1],a['palm'])); op=nrm(a['Fh'][:,0]); best=None
+                for roll in (0,14,28,42):   # how far the thumb swings across the palm first
+                    for lift in (thumb[0],thumb[0]*.4,0,8):
+                        an=[lift,0,0]; mk=lambda an:[s.r.L0[s.i(n)]@(aa(s.r.rest[0][s.i(n)].T@op,(1 if S=='L' else -1)*roll) if c==0 else np.eye(3))@aa(s.r.rest[0][s.i(n)].T@axw,an[c]) for c,n in enumerate(N)]
+                        if touch(N,mk(an),1)<0: continue
+                        for j in range(3):
+                            lim=(thumb[1]*.6,thumb[1],thumb[1])[j]
+                            while an[j]<lim:
+                                an[j]+=2
+                                if touch(N,mk(an),max(j,1))<-.0004: an[j]-=2; break
+                        J=chain(N,mk(an)); gap=abs(sd(np.array([J[3],(J[2]+J[3])/2]))-r).mean()+.00003*abs(an[1])+.00004*roll
+                        if best is None or gap<best[0]: best=(gap,mk(an))
+                if best:
+                    for n,l in zip(N,best[1]): sol[n]=l
+            memo[k]=(rel,sol)
+        for n,l in sol.items(): s.L[s.i(n)]=l if w>=1 else slerpR(keep[s.i(n)],l,w)
+        s.up()
     def look(s,tgt,w=1,maxy=72,maxp=42,eyes=True,see=None):
         ih=s.i('Head'); e=(s.P[s.i('LEye')]+s.P[s.i('REye')])/2; d=nrm(np.asarray(tgt)-e); B=s.G[s.i('Spine2')]; fwd,up,left=B[:,1],B[:,0],B[:,2]
         yaw=np.degrees(np.arctan2(np.dot(d,left),np.dot(d,fwd))); pit=np.degrees(np.arcsin(np.clip(np.dot(d,up),-1,1))); y=np.clip(yaw,-maxy,maxy); p=np.clip(pit,-maxp,maxp)

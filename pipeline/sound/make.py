@@ -15,5 +15,5 @@ for who,i,t,text,how,near in LINES:
     _,a,s,r,sp=best; K=dict(H)
     for k,v in B.items(): K[k]=K.get(k,1 if k=='formant' else 0)*(v if k=='formant' else 1)+(0 if k=='formant' else v)
     if 'to' in K:
-        tg=K.pop('to')*(1.42 if who in('wren','maya','ines') else 1); K['up']=float(np.clip(12*np.log2(tg/s['f0']),0,8.5))
+        tg=K.pop('to')*(1.42 if who in('wren','maya','ines','grace','nina','helen') else 1); K['up']=float(np.clip(12*np.log2(tg/s['f0']),0,8.5))
     y=trim(drive(comp(shape(a,**K)),dr)); y/=np.max(np.abs(y)); sf.write(f'v/{i}.wav',y*.9,SR); z=stats(y); print(i,who,how,text,'| row',r,'speed',sp,s,'->',z,flush=True)

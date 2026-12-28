@@ -1,6 +1,7 @@
 # who, id, seconds on the timeline, words, how, near (only heard and captioned up close), spoken spelling
-CAST=dict(voss='bm_george',dom={'am_fenrir':.65,'am_onyx':.35},theo='am_michael',pell='bm_fable',leo='am_puck',ines='bf_emma',wren='af_sarah',maya='af_heart')
-BASE=dict(voss=dict(up=-1),dom=dict(up=-1,formant=.97),theo={},pell=dict(up=-2,formant=.95,breath=.10),leo=dict(up=1),ines={},wren={},maya={})
+CAST=dict(voss='bm_george',dom={'am_fenrir':.65,'am_onyx':.35},theo='am_michael',pell='bm_fable',leo='am_puck',ines='bf_emma',wren='af_sarah',maya='af_heart',
+ walter='bm_lewis',grace='bf_isabella',marcus={'am_adam':.6,'am_onyx':.4},arjun='am_liam',nina='af_nicole',helen='bf_alice',kit='am_echo',samuel='bm_daniel')
+BASE=dict(voss=dict(up=-1),dom=dict(up=-1,formant=.97),theo={},pell=dict(up=-2,formant=.95,breath=.10),leo=dict(up=1),ines={},wren={},maya={},walter=dict(up=-2,formant=.94,breath=.12),grace=dict(up=-1.5,formant=.97),marcus=dict(up=-.5),arjun=dict(up=.5),nina={},helen=dict(up=-.5),kit=dict(up=.8),samuel=dict(up=-1.5,formant=.96))
 HOW=dict(
  shout=dict(to=215,expand=1.15,tilt=2.6,rate=1.04,formant=1.05,drive=2.2,rows=(4,40,120,300),speeds=(.95,1.05),want='hi'),
  bark=dict(to=172,expand=1.1,tilt=2.0,rate=1.05,formant=1.03,drive=1.7,rows=(4,40,120),speeds=(.98,1.08),want='hi'),
@@ -40,4 +41,19 @@ LINES=[
  ('wren','w2',46.35,'Stop! Everybody stop!','cry',0),
  ('theo','t6',47.02,'Drop it! Drop the bag!','cry',0),
  ('dom','d7',47.22,'Whoa! No, no!','cry',0),
+ ('grace', 'g1', 4.05, 'Stay down, Walter. Stay down.', 'low', 1),
+ ('marcus', 'k1', 4.4, 'Okay. I’m down. I’m down.', 'fear', 1),
+ ('samuel', 's1', 8.42, 'Do as they say, everybody.', 'low', 0),
+ ('kit', 'c1', 11.3, 'I only started on Monday.', 'whisper', 1),
+ ('nina', 'n1', 12.6, 'Don’t breathe. Don’t breathe.', 'whisper', 1),
+ ('helen', 'h1', 15.4, 'Ninety-nine. Ninety-eight. Ninety-seven.', 'mutter', 1),
+ ('nina', 'n2', 19.75, 'Someone’s right there.', 'whisper', 1),
+ ('walter', 'a1', 20.5, 'Have they gone?', 'mutter', 1),
+ ('grace', 'g2', 21.7, 'No. Hush now.', 'low', 1),
+ ('arjun', 'j1', 24.6, 'I just came to pay my rent.', 'fear', 1),
+ ('samuel', 's2', 32.2, 'It’s only money. It’s only money.', 'mutter', 1),
+ ('kit', 'c2', 35.5, 'Blue light. That’s the police.', 'whisper', 1),
+ ('marcus', 'k2', 40.3, 'Don’t look at them. Don’t look.', 'mutter', 1),
+ ('arjun', 'j2', 42.8, 'Please let this be over.', 'whisper', 1),
+ ('grace', 'g3', 47.3, 'Walter!', 'cry', 1),
 ]

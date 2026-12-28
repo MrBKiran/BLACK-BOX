@@ -1,5 +1,5 @@
 import { isTouch } from '../touch';
-import { useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ENTITIES, TICKS } from '../case/case';
 import { clockText, T_END } from '../case/clock';
@@ -72,8 +72,15 @@ const HelpPop = () => <motion.div className="pop pop-wide paper" role="dialog" a
 
 const Btn = ({ label, on, onClick, children }: { label: string; on: boolean; onClick: () => void; children: ReactNode }) => <button className="round" aria-label={label} title={label} aria-expanded={on} onClick={onClick}>{children}</button>;
 
+/** Sixteen faces have to fit between the header and the timeline: in one row on a tall window, in two on a laptop. */
+function useDock(n: number) {
+  const fit = () => { const h = innerHeight - 214, one = Math.floor(h / n - 4); return one >= 44 ? { rows: 1, size: Math.min(54, one) } : { rows: 2, size: Math.max(30, Math.min(50, Math.floor(h / Math.ceil(n / 2) - 4))) }; };
+  const [d, set] = useState(fit); useEffect(() => { const f = () => set(fit()); addEventListener('resize', f); return () => removeEventListener('resize', f); }, []); return d;
+}
+
 export function Hud() {
   const id = use((s) => s.id), found = use((s) => s.found.length), settings = use((s) => s.settings), help = use((s) => s.help), sound = use((s) => s.sound), soft = use((s) => s.soft), board = use((s) => s.board);
+  const { rows, size } = useDock(ENTITIES.filter((e) => e.person).length);
   const people = ENTITIES.filter((e) => e.person).map((e) => ({ id: e.id, label: e.name, fullBleed: true, isActive: id === e.id, icon: <Face id={e.id} />, onClick: () => open(e.id) }));
   return (
     <div className="hud" inert={board} data-pop={settings || help || undefined}>
@@ -82,7 +89,8 @@ export function Hud() {
           <button className="btn case-btn" onClick={() => set({ board: true, settings: false, help: false })}>Case file<span className="count">{found} of {N}</span></button></div>
         <AnimatePresence>{settings && <Settings key="s" />}{help && <HelpPop key="h" />}</AnimatePresence>
       </header>
-      <nav className="dock" aria-label="People in the hall"><MagneticDock items={people} position="left" iconSize={54} maxScale={1.4} magneticDistance={110} /></nav>
+      <nav className="dock" aria-label="People in the hall">{(rows === 1 ? [people] : [people.slice(0, 8), people.slice(8)]).map((list, i) => <MagneticDock key={`${rows}-${i}-${size}`} items={list} position="left" iconSize={size} maxScale={rows === 1 ? 1.4 : 1.16} magneticDistance={size * 2} />)}</nav>
+      <nav className="faces" aria-label="People in the hall">{people.map((p) => <button key={p.id} aria-label={p.label} aria-pressed={p.isActive} onClick={(e) => { e.currentTarget.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' }); p.onClick(); }}>{p.icon}</button>)}</nav>
       <Toast /><Hint />
       {soft && <div className="soft"><span>Your browser is drawing this without the graphics card, so it will be slow. In Settings, System, turn on graphics acceleration.</span><button onClick={() => set({ soft: false })}>Close</button></div>}
       <Words /><TimeBar />

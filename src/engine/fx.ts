@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { MarchingCubes } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { rnd } from './glass';
 import { GL, wakeMaterial } from './glass';
 import { G } from './shaders';
@@ -25,8 +26,8 @@ export class Money {
     const warp = (s: any) => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 aBend; attribute float aDye; varying vec3 vDye; varying vec2 vP;')
       .replace('#include <beginnormal_vertex>', 'vec3 objectNormal; { float s=position.x, w=position.y; float dx=2.*aBend.x*s+aBend.y*w+ .30*sin(aBend.z*6.3)*cos(s*52.+aBend.z*20.), dy=aBend.y*s; objectNormal=normalize(vec3(-dx,-dy,1.)); }')
       .replace('#include <begin_vertex>', 'vec3 transformed=position; transformed.z+=aBend.x*position.x*position.x+aBend.y*position.x*position.y+.0058*sin(aBend.z*6.3)*sin(position.x*52.+aBend.z*20.); vDye=vec3(aDye,aBend.z,0.); vP=position.xy;'); };
-    mat.onBeforeCompile = (s) => { warp(s); s.uniforms.uCut = G.cut; s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uCut; varying vec3 vDye; varying vec2 vP; float nh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y); }`)
-      .replace('#include <map_fragment>', `if(length(vViewPosition)<uCut*(.85+.15*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))) discard; { vec2 u=vec2(vMapUv.x,(1.-vMapUv.y)*.5); if(!gl_FrontFacing) u=vec2(1.-u.x,u.y+.5); diffuseColor*=texture2D(map,u); if(vDye.x>0.){ vec2 q=vP*30.+vDye.y*40.; float s=nn(q)+.5*nn(q*2.3)+.25*nn(q*5.); s=smoothstep(1.25-vDye.x*.75,1.45-vDye.x*.7,s+vP.x*4.*(vDye.y-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.34,.13,.80),s*.93); } }`)
+    mat.onBeforeCompile = (s) => { warp(s); s.uniforms.uCut = G.cut; /* a note right in front of the lens leaves as a whole */ s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nuniform float uCut;').replace('vP=position.xy;', 'vP=position.xy; { float far=length((modelViewMatrix*instanceMatrix*vec4(0.,0.,0.,1.)).xyz); transformed*=smoothstep(uCut*.94,uCut*1.02+.0001,far); }'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uCut; varying vec3 vDye; varying vec2 vP; float nh(vec2 p){ return fract(sin(dot(p,vec2(41.3,289.1)))*43758.5); } float nn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(nh(i),nh(i+vec2(1,0)),f.x),mix(nh(i+vec2(0,1)),nh(i+vec2(1,1)),f.x),f.y); }`)
+      .replace('#include <map_fragment>', `{ vec2 u=vec2(vMapUv.x,(1.-vMapUv.y)*.5); if(!gl_FrontFacing) u=vec2(1.-u.x,u.y+.5); diffuseColor*=texture2D(map,u); if(vDye.x>0.){ vec2 q=vP*30.+vDye.y*40.; float s=nn(q)+.5*nn(q*2.3)+.25*nn(q*5.); s=smoothstep(1.25-vDye.x*.75,1.45-vDye.x*.7,s+vP.x*4.*(vDye.y-.5)); diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(.34,.13,.80),s*.93); } }`)
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*.05;'); };
     depth.onBeforeCompile = (s) => { warp(s); s.vertexShader = s.vertexShader.replace('vDye=vec3(aDye,aBend.z,0.); vP=position.xy;', '').replace('varying vec3 vDye; varying vec2 vP;', ''); };
     this.mesh = new THREE.InstancedMesh(g, mat, n); this.mesh.customDepthMaterial = depth; this.mesh.frustumCulled = false; this.mesh.castShadow = this.mesh.receiveShadow = true; this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -107,7 +108,7 @@ export class Smoke {
 
 /** One gunshot: flash, light, bullet and the air it disturbs. Everything follows from the instant it was fired. */
 export class Shot {
-  flash = new THREE.Group(); light = new THREE.PointLight(0xffb060, 0, 7, 2); wake?: THREE.Mesh; private fm: THREE.ShaderMaterial; pos = V(); quat = new THREE.Quaternion(); flying = false;
+  flash = new THREE.Group(); light = new THREE.PointLight(0xffb060, 0, 7, 1.3); wake?: THREE.Mesh; private fm: THREE.ShaderMaterial; pos = V(); quat = new THREE.Quaternion(); flying = false;
   constructor(public t0: number, public muzzle: THREE.Vector3, public dir: THREE.Vector3, public speed: number, public bullet: THREE.Object3D | null, private size: number, private hold: number) {
     this.fm = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { uK: { value: 0 }, uSeed: { value: t0 * 10 % 7 } },
       vertexShader: 'varying vec2 vU; void main(){ vU=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
@@ -115,24 +116,40 @@ export class Shot {
         void main(){ float x=vU.x, y=abs(vU.y-.5)*2.; float w=.10+.62*pow(x,.55)*(1.-x)*1.9+.07*n1(x*18.); w*=.75+.4*n1(x*7.+9.); float b=smoothstep(w,w*.12,y)*smoothstep(1.,.35,x); float core=smoothstep(w*.55,0.,y)*smoothstep(.72,0.,x); vec3 c=vec3(1.,.42,.10)*b*1.7+vec3(1.,.80,.46)*core*4.2; gl_FragColor=vec4(c*uK,1.); }` });
     for (let i = 0; i < 4; i++) { const g = new THREE.PlaneGeometry(1, 0.62); g.translate(0.5, 0, 0); g.rotateY(-Math.PI / 2); g.rotateZ((i * Math.PI) / 4); const m = new THREE.Mesh(g, this.fm); m.layers.set(1); m.renderOrder = 6; m.frustumCulled = false; this.flash.add(m); }
     const star = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, uniforms: this.fm.uniforms, vertexShader: 'varying vec2 vU; void main(){ vU=uv*2.-1.; vec4 c=modelViewMatrix*vec4(0.,0.,.06,1.); c.xy+=position.xy*length(modelMatrix[0].xyz)*.95; gl_Position=projectionMatrix*c; }', fragmentShader: 'uniform float uK,uSeed; varying vec2 vU; void main(){ float r=length(vU), a=atan(vU.y,vU.x); float s=pow(abs(cos(a*2.5+uSeed)),9.)*.8+pow(abs(cos(a*3.5+uSeed*2.)),14.)*.55; float g=exp(-r*7.)*3.+smoothstep(.95,.0,r)*s*exp(-r*2.6)*1.6; gl_FragColor=vec4(vec3(1.,.60,.24)*g*uK,1.); }' })); star.layers.set(1); star.renderOrder = 7; star.frustumCulled = false; this.flash.add(star);
-    this.quat.setFromUnitVectors(V(0, 0, 1), dir); this.flash.position.copy(muzzle); this.flash.quaternion.copy(this.quat); this.flash.scale.setScalar(size); this.light.position.copy(muzzle).addScaledVector(dir, 0.16);
+    this.quat.setFromUnitVectors(V(0, 0, 1), dir); this.flash.position.copy(muzzle); this.flash.quaternion.copy(this.quat); this.flash.scale.setScalar(size); this.light.position.copy(muzzle).addScaledVector(dir, 0.30); this.light.position.y += 0.13;
     if (bullet) { const g = new THREE.CylinderGeometry(0.052, 0.005, 1, 26, 40, true); g.translate(0, -0.5, 0); const uv = g.attributes.uv as THREE.BufferAttribute; for (let i = 0; i < uv.count; i++) uv.setY(i, -g.attributes.position.getY(i)); const p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const y = -p.getY(i), r = 0.006 + 0.040 * Math.pow(y, 0.72), l = Math.hypot(p.getX(i), p.getZ(i)); p.setX(i, (p.getX(i) / l) * r); p.setZ(i, (p.getZ(i) / l) * r); } g.rotateX(Math.PI / 2); g.computeVertexNormals(); this.wake = new THREE.Mesh(g, wakeMaterial()); (this.wake.material as THREE.ShaderMaterial).uniforms.uSeed.value = t0 * 77 % 6; this.wake.layers.set(1); this.wake.renderOrder = 4; this.wake.frustumCulled = false; }
   }
   update(t: number) {
-    const s = t - this.t0, k = s < 0 ? 0 : s < this.hold ? 1 : Math.exp(-(s - this.hold) * 90); this.fm.uniforms.uK.value = k; this.flash.visible = k > 0.01; this.light.intensity = k * 26 * this.size;
+    const s = t - this.t0, k = s < 0 ? 0 : s < this.hold ? 1 : Math.exp(-(s - this.hold) * 90); this.fm.uniforms.uK.value = k; this.flash.visible = k > 0.01; this.light.intensity = k * 15 * this.size;
     this.flying = s >= 0; if (!this.bullet) return; const d = Math.max(0, s) * this.speed; this.pos.copy(this.muzzle).addScaledVector(this.dir, d); this.bullet.visible = this.flying; this.bullet.position.copy(this.pos); this.bullet.quaternion.copy(this.quat);
     if (this.wake) { this.wake.visible = this.flying && d > 0.05; const L = Math.min(1.25, d * 0.95); this.wake.position.copy(this.pos).addScaledVector(this.dir, -0.012); this.wake.quaternion.copy(this.quat); this.wake.scale.set(1, 1, Math.max(0.01, L)); (this.wake.material as THREE.ShaderMaterial).uniforms.uLen.value = L; }
   }
 }
 
-/** Coffee leaving a cup that has been knocked off the desk. */
+/** Coffee leaving a cup that has been knocked off the desk: one sheet of liquid tearing into strings, and the drops it throws off. */
 export class Coffee {
-  mesh: THREE.InstancedMesh; private d: { p: THREE.Vector3; v: THREE.Vector3; r: number; t: number }[] = []; private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private a = V(); private b = V(); private s = V();
+  mesh = new THREE.Group(); private drops: THREE.InstancedMesh; private pour: MarchingCubes; private d: { p: THREE.Vector3; v: THREE.Vector3; r: number; t: number }[] = []; private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private a = V(); private b = V(); private s = V(); private c = V();
   constructor(private t0: number, cup: (t: number) => THREE.Vector3) {
-    const R = rnd(5), n = 150; const g = new THREE.SphereGeometry(1, 14, 10); this.mesh = new THREE.InstancedMesh(g, new THREE.MeshPhysicalMaterial({ color: 0x3a1a0a, roughness: 0.16, envMapIntensity: 0.55, specularIntensity: 0.7 }), n); this.mesh.frustumCulled = false; this.mesh.castShadow = true;
-    for (let i = 0; i < n; i++) { const t = t0 + 0.05 + Math.pow(i / n, 1.1) * 0.22, c = cup(t), v = cup(t + 0.01).sub(cup(t)).multiplyScalar(100); const j = i < 70 ? 0.45 : 1.1; this.d.push({ t, p: c.add(V((R() - 0.5) * 0.012, 0.04, (R() - 0.5) * 0.012)), v: v.multiplyScalar(1.0 + (1 - i / n) * 0.45).add(V((R() - 0.5) * j * 1.1, 0.35 + R() * 0.7 * j + (1 - i / n) * 0.9, (R() - 0.5) * j * 1.1)), r: (i < 70 ? 0.0022 + R() * R() * 0.0062 : 0.0010 + R() * R() * 0.0036) }); }
+    const R = rnd(5), n = 120, mat = new THREE.MeshPhysicalMaterial({ color: 0x2c1607, roughness: 0.05, specularIntensity: 1, envMapIntensity: 0.9 });
+    this.drops = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 14, 10), mat, n); this.pour = new MarchingCubes(50, mat, false, false, 24000); this.pour.isolation = 60; this.pour.scale.setScalar(HALF);
+    for (const o of [this.drops, this.pour]) { o.frustumCulled = false; o.castShadow = true; this.mesh.add(o); }
+    for (let i = 0; i < n + POUR; i++) {
+      const stream = i >= n, k = stream ? (i - n) / POUR : i / n, t = t0 + 0.05 + Math.pow(k, 1.1) * 0.20, c = cup(t), v = cup(t + 0.01).sub(cup(t)).multiplyScalar(100), j = stream ? 0.035 : 1.0, w = k * 5.5;
+      if (stream) this.d.push({ t, p: c.add(V(0, 0.035, 0)), v: v.multiplyScalar(1 + (1 - k) * 0.30).add(V(Math.sin(w) * 0.07 + (R() - 0.5) * j, 0.45 + (1 - k) * 0.75 + (R() - 0.5) * j, Math.cos(w * 1.3) * 0.08 + (R() - 0.5) * j)), r: 0.0070 + 0.0050 * Math.sin(Math.PI * Math.min(1, k * 1.15)) + 0.0022 * Math.sin(k * 23) });
+      else this.d.push({ t, p: c.add(V((R() - 0.5) * 0.012, 0.04, (R() - 0.5) * 0.012)), v: v.multiplyScalar(1.0 + (1 - k) * 0.45).add(V((R() - 0.5) * j * 1.1, 0.35 + R() * 0.7 * j + (1 - k) * 0.9, (R() - 0.5) * j * 1.1)), r: 0.0010 + R() * R() * R() * 0.0042 });
+    }
   }
-  update(t: number) { this.d.forEach((d, i) => { const s = t - d.t; if (s <= 0) { this.mesh.setMatrixAt(i, this.m.makeScale(0, 0, 0)); return; } this.a.copy(d.p).addScaledVector(d.v, s); this.a.y -= 4.9 * s * s; this.b.copy(d.v); this.b.y -= 9.8 * s; const f = Math.max(0.0016, this.a.y); const flat = this.a.y < 0.002; this.a.y = f; const l = this.b.length(); this.q.setFromUnitVectors(UP, this.b.divideScalar(l || 1)); if (flat) { this.q.identity(); this.s.set(d.r * 2, 0.0012, d.r * 2); } else this.s.set(d.r * 0.8, d.r * (1.1 + Math.min(2.4, l * 0.75) * (0.35 + ((i * 7) % 10) / 10)), d.r * 0.8); this.mesh.setMatrixAt(i, this.m.compose(this.a, this.q, this.s)); }); this.mesh.instanceMatrix.needsUpdate = true; }
+  private where(d: { p: THREE.Vector3; v: THREE.Vector3; t: number }, s: number) { this.a.copy(d.p).addScaledVector(d.v, s); this.a.y -= 4.9 * s * s; return this.a; }
+  update(t: number) {
+    this.mesh.visible = t > this.t0 + 0.05; if (!this.mesh.visible) return; const n = this.drops.count;
+    for (let i = 0; i < n; i++) { const d = this.d[i], s = t - d.t; if (s <= 0) { this.drops.setMatrixAt(i, this.m.makeScale(0, 0, 0)); continue; } this.where(d, s); this.b.copy(d.v); this.b.y -= 9.8 * s; const flat = this.a.y < 0.002, l = this.b.length(); this.a.y = Math.max(0.0016, this.a.y); this.q.setFromUnitVectors(UP, this.b.divideScalar(l || 1)); if (flat) { this.q.identity(); this.s.set(d.r * 2, 0.0012, d.r * 2); } else this.s.set(d.r * 0.85, d.r * (1.05 + Math.min(1.2, l * 0.3) * (((i * 7) % 10) / 10)), d.r * 0.85); this.drops.setMatrixAt(i, this.m.compose(this.a, this.q, this.s)); }
+    this.drops.instanceMatrix.needsUpdate = true;
+    // the liquid itself: soft balls along the stream, melted together
+    const P = this.d.slice(n).filter((d) => t > d.t); this.pour.visible = P.length > 1; if (!this.pour.visible) return; this.c.set(0, 0, 0); for (const d of P) this.c.add(this.where(d, t - d.t)); this.c.divideScalar(P.length); this.pour.position.copy(this.c); this.pour.reset();
+    for (const d of P) { const s = t - d.t; this.where(d, s).sub(this.c).multiplyScalar(0.5 / HALF).addScalar(0.5); const r = (d.r * (1 - Math.min(0.35, s * 0.8))) / (2 * HALF); this.pour.addBall(this.a.x, this.a.y, this.a.z, (60 + 12) * r * r, 12); }
+    this.pour.update();
+  }
 }
+const POUR = 84, HALF = 0.20;
 const UP = V(0, 1, 0);
 void GL;

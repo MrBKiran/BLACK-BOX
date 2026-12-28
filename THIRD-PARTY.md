@@ -4,7 +4,7 @@
 
 | Part | Copyright | Where |
 | --- | --- | --- |
-| Microsoft Rocketbox avatars (the eight people; their walking, running and breathing start from its recordings, the rest of their movement is new) | (c) 2020 Microsoft | `public/assets/` |
+| Microsoft Rocketbox avatars (the sixteen people; their walking, running and breathing start from its recordings, the rest of their movement is new) | (c) 2020 Microsoft | `public/assets/` |
 | Componentry: Magnetic dock, Annotated text | (c) 2026 Harsh Jadhav | `src/vendor/componentry/` |
 | Bencho: Time scrubber, Slide to confirm, sounds | (c) 2026 Lorenzo Cabra | `src/vendor/bencho/` |
 | Fancy Components: Vertical cut reveal, Scramble in | (c) 2024 Daniel Petho | `src/vendor/fancy/` |
@@ -28,7 +28,7 @@ Progressive blur, after the free component skiper41 at https://skiper-ui.com. Cr
 
 ## Voices, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
 
-The spoken lines were made with Kokoro-82M, an open speech model by hexgrad, using its own stock voices: George, Fable, Emma, Michael, Fenrir, Onyx, Puck, Sarah and Heart. They were then reshaped for shouting, fear and whispering, and muffled for the people in masks. The model itself is not in this project.
+The spoken lines were made with Kokoro-82M, an open speech model by hexgrad, using its own stock voices: George, Fable, Emma, Michael, Fenrir, Onyx, Puck, Sarah, Heart, Lewis, Isabella, Adam, Liam, Nicole, Alice, Echo and Daniel. They were then reshaped for shouting, fear and whispering, and muffled for the people in masks. The model itself is not in this project.
 
 ## Recorded sounds, CC0 1.0 (public domain, no credit required)
 

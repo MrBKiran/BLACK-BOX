@@ -12,7 +12,7 @@ A bank robbery, frozen at 10:47:12. One of the crew sold out the others. You loo
 
 BLACKBOX.html comes in the zip: right-click the zip, choose **Extract All**, and open the folder it makes. It is not in the GitHub repository, because it is a built file. There, use the link above or run `npm run build`.
 
-Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are switched off, or feels very slow, open the browser's **Settings**, then **System**, turn on **Use graphics acceleration when available**, and restart the browser. In the page itself, the settings button at the top right lets you choose a lower picture quality. By default it lowers the quality by itself when the computer is struggling.
+Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are switched off, or feels very slow, open the browser's **Settings**, then **System**, turn on **Use graphics acceleration when available**, and restart the browser. In the page itself, the settings button at the top right lets you choose a lower picture quality. By default it lowers the quality by itself when the computer is struggling, and raises it again when things run smoothly.
 
 ## Controls
 
@@ -35,10 +35,10 @@ On a phone, drag sideways to turn and drag down to go back in time.
 
 ## What is in it
 
-- **8 people:** Adrian Voss, Ines Calder, Dom Reyes, Theo Marsh and Wren Hale are the crew. Harlan Pell is the guard, Maya Adeyemi the teller and Leo Brandt a customer.
+- **16 people:** Adrian Voss, Ines Calder, Dom Reyes, Theo Marsh and Wren Hale are the crew. Harlan Pell is the guard. Maya Adeyemi, Samuel Osei, Helen Quill and Kit Larsen work here. Leo Brandt, Walter and Grace Finch, Marcus Bell, Arjun Mehta and Nina Sorel are customers.
 - **23 objects:** two bullets, a shell case, a pistol, a shotgun, a revolver, the money bag, a banknote, a dye pack tray, a slim case, a piece of glass, the plant, two phones, Camera 2, the clock, the floor plan, the silent alarm, the lane window, box 117, the vault keypad, the vault door and a coffee cup.
-- **31 viewpoints:** every one of them can be zoomed in on and looked through, at any moment of the 48 seconds.
-- **Sound and voices:** 52 sounds and 30 spoken lines, each tied to its moment and its place in the hall. They run backwards when you go back, wind down when time stops, and change with whose eyes you are behind. Some lines are said under the breath, and are only heard up close. Clicking a person while time stands still brings back the last thing they said. Captions can be turned off in the settings.
+- **39 viewpoints:** every one of them can be zoomed in on and looked through, at any moment of the 48 seconds.
+- **Sound and voices:** 52 sounds and 45 spoken lines, each tied to its moment and its place in the hall. They run backwards when you go back, wind down when time stops, and change with whose eyes you are behind. Some lines are said under the breath, and are only heard up close. Clicking a person while time stands still brings back the last thing they said. Captions can be turned off in the settings.
 - **18 clues.** Some are found by looking closely, others only by looking through the right eyes at the right second. Three of them, pinned, back up an accusation.
 
 **The solution** is written down in `SOLUTION.md`, and the case itself is in `src/case/case.ts`. Both spoil it.
@@ -92,6 +92,6 @@ Everything else in the 3D scene (the hall, the props, the money, the glass, the 
 
 ## What is not perfect
 
-- The people are game characters, not scans. From across the hall they read as real. Up close, hair, fingers and folded cloth give them away. Their faces show fear and strain only a little; most of it is in how they stand, move and look.
-- It was tested in Chrome without a graphics card, so every screen was checked but the real speed on a laptop was not measured. The scene draws about 620,000 triangles a frame.
+- The people are game characters, not scans. The page rounds off their shapes and gives their skin and clothes fine detail when you come close, and hands close around what they hold. Hair, and cloth that should crease as an arm bends, still give them away.
+- It was tested in Chrome without a graphics card, so every screen was checked but the real speed on a laptop was not measured. The opening view draws about 650,000 triangles a frame, and a close-up at the highest quality about a million.
 - The voices come from a free speech model, so the acting is restrained: a shout is louder and higher, but it is not an actor's shout. The sound was measured for level and timing and checked by a speech recogniser, not by a person's ears.

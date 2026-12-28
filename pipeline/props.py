@@ -3,7 +3,7 @@ import bpy,math,random
 from lib3d import *
 from mathutils import Matrix, noise
 bpy.ops.wm.read_factory_settings(use_empty=True)
-for n,c,r,m in (('gunmetal',(.035,.036,.04),.42,.9),('polymer',(.018,.018,.02),.62,0),('blued',(.05,.055,.075),.28,1),('nickel',(.62,.60,.56),.24,1),('woodgrip',(.20,.085,.035),.42,0),('canvas',(.045,.075,.055),.92,0),('web',(.02,.028,.022),.85,0),('zip',(.55,.5,.4),.35,1),('alu',(.66,.67,.69),.34,1),('rubber',(.02,.02,.02),.8,0),('screen',(.02,.02,.025),.12,0),('phonebody',(.02,.022,.028),.25,.4),('phonebody2',(.75,.70,.66),.3,.2),('noteedge',(.62,.66,.56),.9,0),('noteface',(.5,.6,.5),.8,0),('band',(.72,.60,.30),.8,0),('tag',(.13,.035,.42),.5,0),('case',(.80,.56,.22),.26,1),('copper',(.72,.38,.22),.28,1),('lead',(.36,.36,.38),.5,1),('ceramic',(.82,.80,.75),.18,0),('plastic',(.75,.74,.70),.45,0),('plasticd',(.03,.03,.035),.45,0),('lens',(.01,.01,.02),.05,0),('led',(1,.05,.03),.4,0),('vaultsteel',(.50,.51,.53),.32,1),('vaultbrass',(.72,.50,.22),.25,1),('boxdoor',(.6,.5,.34),.38,1),('paperplan',(.8,.8,.75),.85,0),('dial',(.85,.83,.76),.6,0),('hand',(.02,.02,.02),.4,0),('red',(.7,.02,.03),.35,0),('traysteel',(.42,.43,.45),.4,1),('velvet',(.012,.040,.028),.95,0),('dark',(.03,.03,.034),.5,0)): mat(n,c,r,m)
+for n,c,r,m in (('gunmetal',(.035,.036,.04),.42,.9),('polymer',(.018,.018,.02),.62,0),('blued',(.05,.055,.075),.28,1),('nickel',(.62,.60,.56),.24,1),('woodgrip',(.20,.085,.035),.42,0),('canvas',(.215,.170,.098),.95,0),('web',(.105,.080,.045),.88,0),('leather',(.075,.032,.016),.55,0),('zip',(.55,.5,.4),.35,1),('alu',(.66,.67,.69),.34,1),('rubber',(.02,.02,.02),.8,0),('screen',(.02,.02,.025),.12,0),('phonebody',(.02,.022,.028),.25,.4),('phonebody2',(.75,.70,.66),.3,.2),('noteedge',(.62,.66,.56),.9,0),('noteface',(.5,.6,.5),.8,0),('band',(.72,.60,.30),.8,0),('tag',(.13,.035,.42),.5,0),('case',(.80,.56,.22),.26,1),('copper',(.72,.38,.22),.28,1),('lead',(.36,.36,.38),.5,1),('ceramic',(.82,.80,.75),.18,0),('plastic',(.75,.74,.70),.45,0),('plasticd',(.03,.03,.035),.45,0),('lens',(.01,.01,.02),.05,0),('led',(1,.05,.03),.4,0),('vaultsteel',(.50,.51,.53),.32,1),('vaultbrass',(.72,.50,.22),.25,1),('boxdoor',(.6,.5,.34),.38,1),('paperplan',(.8,.8,.75),.85,0),('dial',(.85,.83,.76),.6,0),('hand',(.02,.02,.02),.4,0),('red',(.7,.02,.03),.35,0),('traysteel',(.42,.43,.45),.4,1),('velvet',(.012,.040,.028),.95,0),('dark',(.03,.03,.034),.5,0)): mat(n,c,r,m)
 OUT=[]
 def group(name,objs):
     o=join(objs,name)
@@ -37,22 +37,29 @@ g=[poly('st',[(-.030,.028),(-.060,.022),(-.36,.012),(-.362,-.112),(-.350,-.118),
    poly('rc',[(-.036,.000),(-.036,.052),(-.020,.066),(.170,.066),(.178,.060),(.178,.004),(.05,-.002)],-.0165,.0165,'gunmetal',.003,3),Zc('br',.170,.70,0,.052,.0112,'gunmetal',20),Zc('brm',.6995,.7008,0,.052,.0088,'lens'),Zc('tu',.170,.60,0,.024,.0118,'gunmetal',20),Zc('tuc',.598,.612,0,.024,.0132,'gunmetal',20),box('bnd',-.006,.006,.024,.054,.585,.597,'gunmetal',.1,.002),sphere('bead',(0,.0655,.692),.0026,'case',seg=10),tube('tg',[(0,.0,.052),(0,-.024,.046),(0,-.030,.028),(0,-.024,.010),(0,-.002,.004)],.0036,'gunmetal',8),tube('tr',[(0,0,.030),(0,-.012,.026),(0,-.021,.031)],.003,'gunmetal',8),box('ejp',.0163,.0170,.030,.054,.066,.136,'lens',.1)]
 fo=lathe('fo',[(.0125,-.085),(.0205,-.080),(.0215,-.06)]+[(.0215-.0018*(i%2),-.055+i*.0075) for i in range(16)]+[(.0215,.066),(.0195,.084),(.0125,.088)],'woodgrip',24); fo.data.transform(XF(0,.024,.400,(1,0,0),(0,1,0),(0,0,1))); fo.data.transform(Matrix.Identity(4)); g.append(fo)
 group('shotgun',g)
-# ---- duffel: long axis x, with an 'open' shape for the burst
-bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UV'); NU,NV=56,40; L,R=.275,.150; ring=[]
+# ---- duffel: a canvas holdall, long axis x, with an 'open' shape for the burst
+bm=bmesh.new(); uvl=bm.loops.layers.uv.new('UV'); NU,NV=84,64; L=.275
 def pt(i,j):
-    u=-1+2*i/NU; a=2*math.pi*j/NV; e=(1-abs(u)**7)**.42 if abs(u)<1 else 0; r=R*e*(1+.05*math.cos(3*a)); sag=1-.18*max(0,-math.sin(a)); x=L*u
-    p=[x,r*math.sin(a)*sag*1.0,r*math.cos(a)*1.04]; n=noise.noise(V((x*16,p[1]*13+3,p[2]*13)))*.010+noise.noise(V((x*38,p[1]*30,p[2]*30+7)))*.0045; k=1+n/max(r,.03) if e>.05 else 1; return [p[0],p[1]*k,p[2]*k]
+    """cross-section: flat on the floor, soft shoulders; ends are nearly flat panels with a rounded lip"""
+    u=-1+2*i/NU; a=2*math.pi*j/NV; c,s_=math.cos(a),math.sin(a); au=abs(u)
+    lip=1.0 if au<.86 else math.sqrt(max(0.,1-((au-.86)/.14)**2.6))*.985+.015
+    n_=3.1; r=(abs(c)**n_+abs(s_)**n_)**(-1/n_); hy=.128 if s_>0 else .120; z=.156*c*r; y=hy*s_*r
+    if s_>0: y+=.016*(1-(z/.156)**2)*(1-.35*au*au); z*=1-.13*s_          # the top gathers in towards the zip
+    sagm=.010*math.exp(-((au-.45)/.30)**2)*max(0,s_); y-=sagm
+    x=L*(u if au<.86 else math.copysign(.86+.14*math.sin(min(1,(au-.86)/.14)*math.pi/2),u))
+    q=V((x*7,y*9+3,z*9)); f=noise.noise(q); ridge=(1-abs(noise.noise(V((x*13+y*5,y*11+7,z*11)))*2))**3; g=noise.noise(V((x*34,y*30,z*30+7)))
+    pull=.010*math.exp(-((au-.436)/.05)**2)                                   # straps bite into the cloth
+    k=(f*.012+ridge*.0075*(.4+.6*au)+g*.0024-pull*.55)*(1 if lip>.4 else .25); m=math.hypot(y,z) or 1
+    return [x,(y+y/m*k)*lip,(z+z/m*k)*lip]
 vs=[[bm.verts.new(B(*pt(i,j))) for j in range(NV)] for i in range(NU+1)]
 top=NV//4
 for i in range(NU):
     for j in range(NV):
-        if j in(top,top-1) and 5<=i<NU-5: pass
         f=bm.faces.new((vs[i][j],vs[i][(j+1)%NV],vs[i+1][(j+1)%NV],vs[i+1][j]))
         for l,(a,b) in zip(f.loops,((i,j),(i,j+1),(i+1,j+1),(i+1,j))): l[uvl].uv=(a/NU*4,b/NV*6)
-# cut the zip line open: split along j=top between i=5..NU-5
-edges=[e for i in range(5,NU-5) for e in vs[i][top].link_edges if e.other_vert(vs[i][top]) is vs[i+1][top]]
+edges=[e for i in range(8,NU-8) for e in vs[i][top].link_edges if e.other_vert(vs[i][top]) is vs[i+1][top]]
 bmesh.ops.split_edges(bm,edges=edges); bmesh.ops.recalc_face_normals(bm,faces=bm.faces)
-bag=from_bm('bag',bm,'canvas',smooth=True); 
+bag=from_bm('bag',bm,'canvas',smooth=True)
 bag.shape_key_add(name='Basis'); sk=bag.shape_key_add(name='open')
 cent={}
 for p in bag.data.polygons:
@@ -61,13 +68,42 @@ for v in bag.data.vertices:
     c=v.co; ang=math.atan2(c.z,-c.y); d=abs(math.atan2(math.sin(ang-math.pi/2),math.cos(ang-math.pi/2))); u=c.x/L; w=max(0,1-(u/.86)**4)*math.exp(-(d/.55)**2)
     if w>.001:
         sgn=1 if sum((-q.y) for q in cent[v.index])/len(cent[v.index])>0 else -1
-        sk.data[v.index].co=c+V((0,-sgn*.085*w,.030*w+.02*w*noise.noise(V((u*5,sgn*3,1)))))
+        sk.data[v.index].co=c+V((.010*noise.noise(V((u*9,sgn,4)))*w,-sgn*.092*w,(.034+.030*noise.noise(V((u*5,sgn*3,1)))+.014*noise.noise(V((u*17,sgn*3,5))))*w))
+def ribbon(name,pts,w,th,m,out):   # flat webbing: w wide, lying against the bag, `out` gives the outward direction at each point
+    bm=bmesh.new(); uv=bm.loops.layers.uv.new('UV'); rows=[]; n=len(pts)
+    for i,p in enumerate(pts):
+        t=(V(pts[min(i+1,n-1)])-V(pts[max(i-1,0)])).normalized(); o_=V(out(i,p)); o_=(o_-t*o_.dot(t)).normalized(); s_=t.cross(o_); q=V(p); rows.append([bm.verts.new(B(*(q+s_*(a*w/2)+o_*(b*th/2)))) for a,b in ((-1,-1),(-.94,1),(-.5,1.25),(.5,1.25),(.94,1),(1,-1))])
+    for i in range(n-1):
+        for j in range(6):
+            f=bm.faces.new((rows[i][j],rows[i][(j+1)%6],rows[i+1][(j+1)%6],rows[i+1][j]))
+            for l,(a,b) in zip(f.loops,((i,j),(i,j+1),(i+1,j+1),(i+1,j))): l[uv].uv=(b/6*.5,a*.12)
+    bm.faces.new(rows[0][::-1]); bm.faces.new(rows[-1]); bmesh.ops.recalc_face_normals(bm,faces=bm.faces); o=from_bm(name,bm,m,smooth=True); harden(o,45); return o
 g2=[]
-for x in (-.12,.12):
-    pts=[(x,.155*math.sin(a),.158*math.cos(a)) for a in [math.radians(d) for d in range(-200,21,10)]]; g2.append(tube('st',pts,.011,'web',6)); 
-    for q in g2[-1:]: pass
-for s in (1,-1): g2.append(tube('hd',[(-.12,.10,.125*s),(-.115,.17,.12*s),(-.06,.225,.07*s),(.06,.225,.07*s),(.115,.17,.12*s),(.12,.10,.125*s)],.008,'web',8))
-g2.append(tube('sh',[(-.265,.03,0),(-.27,.12,.05),(-.12,.17,.20),(.10,.12,.23),(.25,.08,.10),(.265,.03,0)],.010,'web',8))
+def girth(x,a0,a1,step=6,lift=.002):   # points round the bag at x, from the real surface
+    i=round((x/L+1)/2*NU); out=[]
+    for d in range(a0,a1+1,step): j=d/360*NV; j0=int(math.floor(j)); u=j-j0; p,q=pt(i,j0%NV),pt(i,(j0+1)%NV); y,z=p[1]*(1-u)+q[1]*u,p[2]*(1-u)+q[2]*u; m=math.hypot(y,z); out.append((x,y*(1+lift/m),z*(1+lift/m)))
+    return out
+rad=lambda i,p:(0,p[1],p[2])
+for x in (-.12,.12): g2.append(ribbon('st',girth(x,-222,42),.032,.003,'web',rad))
+for s in (1,-1):   # two carrying handles, stitched on low and standing up in a loop
+    a=girth(-.12,20 if s>0 else 124,56 if s>0 else 160); b=girth(.12,20 if s>0 else 124,56 if s>0 else 160)
+    if s<0: a=a[::-1]; b=b[::-1]
+    A,B_=V(a[-1]),V(b[-1]); arch=[]
+    for k in range(1,22): u=k/22; e=math.sin(math.pi*u); h=e**.55; arch.append((A.x+(B_.x-A.x)*(u-.10*math.sin(2*math.pi*u)),A.y+.120*h,A.z*(1-.42*h)))
+    P_=[tuple(q) for q in a]+arch+[tuple(q) for q in b[::-1]]; g2.append(ribbon('hd',P_,.030,.0035,'web',lambda i,p,s=s:(0,.35,s)))
+    top_=[q for q in arch if q[1]>arch[10][1]-.016]; g2.append(tube('wr',top_,.0125,'leather',10))
+z0,z1=8,NU-8; zp=[pt(i,top) for i in range(z0-3,z1+4)]
+for s in (1,-1): pass
+g2.append(ribbon('zt0',[(p[0],p[1]+.0012,p[2]) for p in zp[:4]],.024,.0016,'web',lambda i,p:(0,1,0))); g2.append(ribbon('zt1',[(p[0],p[1]+.0012,p[2]) for p in zp[-4:]],.024,.0016,'web',lambda i,p:(0,1,0)))
+g2.append(box('pull',pt(z1,top)[0]-.004,pt(z1,top)[0]+.010,pt(z1,top)[1]+.001,pt(z1,top)[1]+.006,-.006,.006,'zip',.1,.0015)); g2.append(tube('pl',[(pt(z1,top)[0]+.008,pt(z1,top)[1]+.004,0),(pt(z1,top)[0]+.020,pt(z1,top)[1]+.004,.003),(pt(z1,top)[0]+.034,pt(z1,top)[1]-.002,.004)],.0028,'leather',8))
+for s in (1,-1):   # piping round both ends, a grab loop and a ring for the shoulder strap
+    i=round((s*.86+1)/2*NU); g2.append(tube('pp',[pt(i,j) for j in range(0,NV,2)],.0042,'leather',7,True)); e=pt(NU if s>0 else 0,0)[0]
+    g2.append(tube('dr',[(s*(L+.004),.095+.013*math.sin(a),.016*math.cos(a)) for a in [2*math.pi*k/14 for k in range(14)]],.0026,'zip',7,True))
+sh=[(-L-.004,.082,0),(-.262,.05,.10),(-.20,-.02,.166),(-.08,-.066,.176),(.06,-.070,.178),(.18,-.030,.170),(.262,.04,.11),(L+.004,.082,0)]; S_=[]
+for k in range(len(sh)-1):
+    p0,p1,p2,p3=(V(sh[max(0,min(len(sh)-1,k+d))]) for d in(-1,0,1,2))
+    for u in (0,.25,.5,.75): S_.append(tuple(.5*((2*p1)+(p2-p0)*u+(2*p0-5*p1+4*p2-p3)*u*u+(3*p1-p0-3*p2+p3)*u**3)))
+g2.append(ribbon('sh',S_+[sh[-1]],.034,.003,'web',lambda i,p:(p[0]*.6,.25,1 if p[2]>.02 else .4))); g2.append(box('bk',.050,.094,-.090,-.050,.1775,.1835,'zip',.1,.002))
 st=group('duffel_straps',g2); OUT.append(bag); bag.name='duffel_bag'
 # interior: dark liner with visible note stacks
 g=[lathe('ln',[(.001,-.24),(.10,-.235),(.125,-.2),(.125,.2),(.10,.235),(.001,.24)],'dark',24)]; g[0].data.transform(XF(0,0,0,(0,0,1),(0,1,0),(1,0,0)))

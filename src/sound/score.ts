@@ -22,7 +22,9 @@ export function score(len: (clip: string) => number): Ev[] {
 
   // frightened people
   add(0.62, 'gasp1', 0.62, 'maya'); add(1.05, 'gasp3', 0.55, 'leo'); add(0.45, 'cloth2', 0.4, 'maya'); add(9.66, 'gasp3', 0.6, 'leo'); add(34.92, 'gasp2', 0.62, 'wren'); add(47.24, 'gasp1', 0.5, 'maya'); add(47.27, 'gasp3', 0.46, 'leo'); add(47.52, 'scream', 0.70, 'maya', { wet: 0.75 });
-  const breath: Record<string, [number, number]> = { maya: [1.55, 0.2], leo: [1.32, 0.7], pell: [2.1, 0.4], theo: [1.9, 0.9], voss: [1.9, 0.1], ines: [1.9, 0.6], dom: [1.9, 1.2], wren: [1.9, 1.5] };
+  // the rest of the room, only just loud enough to notice
+  add(3.3, 'gasp3', 0.34, 'arjun'); add(9.72, 'gasp1', 0.36, 'grace'); add(35.1, 'gasp3', 0.30, 'kit'); add(47.28, 'gasp2', 0.42, 'nina'); add(47.5, 'gasp1', 0.42, 'grace'); add(47.62, 'cloth3', 0.5, 'marcus'); add(47.66, 'cloth2', 0.45, 'arjun');
+  const breath: Record<string, [number, number]> = { maya: [1.55, 0.2], leo: [1.32, 0.7], pell: [2.1, 0.4], theo: [1.9, 0.9], voss: [1.9, 0.1], ines: [1.9, 0.6], dom: [1.9, 1.2], wren: [1.9, 1.5], walter: [2.4, 0.3], grace: [1.7, 0.8], marcus: [1.8, 0.5], arjun: [1.4, 0.2], nina: [1.25, 0.9], helen: [2.0, 1.1], kit: [1.6, 0.6], samuel: [2.2, 1.0] };
   for (const [who, [p, o]] of Object.entries(breath)) { let i = 0; for (let t = o; t < 47.4; t += p * (0.92 + rnd() * 0.16)) { if (!LINES.some((l) => l.who === who && t + 0.5 > l.t && t < l.t + l.len)) add(t, `breath${(i++ % 3) + 1}`, 0.26, who, { near: true, wet: 0.12 }); } }
   for (const who of Object.keys(breath)) for (let t = 0.1; t < 47.6; t += 0.62) add(t, 'heart', 0.40, who, { self: true, wet: 0 });
 

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import { G } from './shaders';
+import { CLOTH, mark, personMaterial, PLAIN } from './person';
+import { refine } from './refine';
 import { bytes, glb, texture } from './assets';
 import type { ActorTrack, Performance } from './timeline';
 
-const K = 1 / 32767;
 const qa = new THREE.Quaternion(), qb = new THREE.Quaternion();
 
 /** The robbers wear cloth masks, cut from their own heads by pipeline/masks.py. */
@@ -51,40 +51,34 @@ export class Actor {
       const m = o as THREE.SkinnedMesh; if (!m.isSkinnedMesh) return;
       this.meshes.push(m); m.frustumCulled = false; m.castShadow = true; m.receiveShadow = true; m.userData.entity = this.id;
       const part = (m.material as THREE.Material).name; if (part === 'mask') { this.heads.push(m); return; }
-      if (part === 'body' && this.gloves) glove(m);
+      mark(m, 'aHand', /Hand|Finger/); mark(m, 'aEye', /LEye|REye/);
       if (part !== 'body' && part !== 'equip') this.heads.push(m);
       jobs.push((async () => {
-        if (!mats[part]) {
-          const hair = part === 'opacity', mat = new THREE.MeshPhysicalMaterial({ name: part, roughness: 1, metalness: 0 }); mats[part] = mat;
-          const [c, n, r] = await Promise.all([load(part, 'color', true), load(part, 'normal'), load(part, 'specular')]);
-          mat.map = c; if (n) { mat.normalMap = n; mat.normalScale.set(1, -1); }
-          if (hair) { mat.alphaTest = 0.42; mat.side = THREE.DoubleSide; mat.roughness = 0.62; mat.alphaToCoverage = true; }
-          if (part === 'head') { mat.roughness = 0.52; mat.sheen = 0.35; mat.sheenRoughness = 0.55; mat.sheenColor.set(0x7a2f22); mat.specularIntensity = 0.55; }
-          if (part === 'body') { mat.roughness = 0.82; mat.specularIntensity = 0.6; }
-          if (part === 'equip') mat.roughness = 0.5;
-          const gl = part === 'body' && this.gloves; if (gl) mat.defines = { ...mat.defines, GLOVES: '' }; if (part === 'body' || part === 'equip') mat.onBeforeCompile = (s) => { if (gl) { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float aGlove; varying float vGlove;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlove=aGlove;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGlove;').replace('#include <map_fragment>', '#include <map_fragment>\nfloat gk=smoothstep(.42,.55,vGlove); float gl0=dot(diffuseColor.rgb,vec3(.3,.6,.1)); diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.010,.010,.012)+gl0*.030,gk);').replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.52,gk);'); } s.uniforms.uOwn = G.own; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uOwn;').replace('#include <clipping_planes_fragment>', '#include <clipping_planes_fragment>\nif(length(vViewPosition)<uOwn*(.88+.12*fract(52.98*fract(dot(gl_FragCoord.xy,vec2(.0671,.00584)))))) discard;'); };
-          void r; mat.needsUpdate = true;
-        }
-        m.material = mats[part];
+        const [c, n] = await Promise.all([load(part, 'color', true), load(part, 'normal')]);
+        m.material = mats[part] ??= personMaterial(part, CLOTH[this.id] ?? PLAIN, this.gloves && part === 'body', c, n);
       })());
     });
     await Promise.all(jobs);
     this.update(perf);
     return this;
   }
+  private lo: THREE.BufferGeometry[] = []; private hi: THREE.BufferGeometry[] | null = null; private fine = false;
+  /** Works out the rounder version. Takes a moment, so it is done one person at a time once the picture is up. */
+  prepare() { if (this.hi) return; const M = this.meshes.filter((m) => m.geometry.attributes.uv); this.lo = M.map((m) => m.geometry); this.hi = refine(this.lo); this.parts = M; }
+  private parts: THREE.SkinnedMesh[] = [];
+  detail(on: boolean) { if (!this.hi || on === this.fine) return; this.fine = on; this.parts.forEach((m, i) => { m.geometry = on ? this.hi![i] : this.lo[i]; }); }
+  get triangles() { return this.hi ? [this.lo, this.hi].map((L) => L.reduce((a, g) => a + g.index!.count / 3, 0)) : null; }
   update(perf: Performance) {
     const { q, root, expr } = this.track, nb = this.bones.length, { i, j, u } = perf;
     for (let b = 0; b < nb; b++) {
       const a = (i * nb + b) * 4, c = (j * nb + b) * 4;
-      qa.set(q[a] * K, q[a + 1] * K, q[a + 2] * K, q[a + 3] * K); qb.set(q[c] * K, q[c + 1] * K, q[c + 2] * K, q[c + 3] * K);
-      this.bones[b]?.quaternion.copy(qa.slerp(qb, u)).normalize();
+      qa.fromArray(q, a); qb.fromArray(q, c);
+      this.bones[b]?.quaternion.copy(qa.normalize().slerp(qb.normalize(), u));
     }
     const r = i * 3, s = j * 3, v = 1 - u;
     this.hip.position.set(root[r] * v + root[s] * u, root[r + 1] * v + root[s + 1] * u, root[r + 2] * v + root[s + 2] * u);
     const ne = perf.expr.length;
-    for (const m of this.meshes) if (m.morphTargetInfluences) for (let e = 0; e < ne; e++) m.morphTargetInfluences[e] = ((expr[i * ne + e] * v + expr[j * ne + e] * u) / 255);
+    for (const m of this.meshes) if (m.morphTargetInfluences) for (let e = 0; e < ne; e++) m.morphTargetInfluences[e] = expr[i * ne + e] * v + expr[j * ne + e] * u;
     this.root.updateMatrixWorld(true);
   }
 }
-/** Marks everything that moves with the hands, so it can be drawn as a glove. */
-function glove(m: THREE.SkinnedMesh) { const hand = m.skeleton.bones.map((b) => /Hand|Finger/.test(b.name)), g = m.geometry, J = g.attributes.skinIndex, W = g.attributes.skinWeight, a = new Float32Array(J.count); for (let i = 0; i < a.length; i++) { let h = 0, t = 1e-6; for (let c = 0; c < 4; c++) { const w = W.getComponent(i, c); t += w; if (hand[J.getComponent(i, c)]) h += w; } a[i] = h / t; } g.setAttribute('aGlove', new THREE.BufferAttribute(a, 1)); }

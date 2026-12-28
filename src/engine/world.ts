@@ -9,7 +9,9 @@ import { Coffee, Dye, ease, Money, Shot, Smoke } from './fx';
 import * as CV from './canvases';
 import { T_END } from '../case/clock';
 
-export const PEOPLE = ['voss', 'ines', 'dom', 'theo', 'wren', 'pell', 'maya', 'leo'] as const;
+export const PEOPLE = ['voss', 'ines', 'dom', 'theo', 'wren', 'pell', 'maya', 'leo', 'walter', 'grace', 'marcus', 'arjun', 'nina', 'helen', 'kit', 'samuel'] as const;
+/** The people who are down on the floor or on their knees. */
+export const LOW = new Set(['leo', 'pell', 'walter', 'grace', 'marcus', 'arjun', 'helen', 'kit']);
 export const T_9MM = 47.9903, T_38 = 47.9915, T_DYE = 47.15, T_GLASS = 47.45, T_CUP = 47.5;
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const TRAY = V(1.72, 1.08, -2.74), CUP0 = V(-3.12, 1.0, 2.62), SAU = V(-3.12, 1.004, 2.62);
@@ -49,7 +51,7 @@ export class World {
   }
 
   private clone(src: THREE.Object3D, name: string) { const g = new THREE.Group(); const o = src.getObjectByName(name); if (!o) throw new Error('missing prop ' + name); g.add(o); g.name = name; g.traverse((m) => { if ((m as THREE.Mesh).isMesh) { const M = m as THREE.Mesh; M.castShadow = M.receiveShadow = true; M.layers.enable(3); this.tune(M); } }); return g; }
-  private tune(m: THREE.Mesh) { const a = m.material as THREE.MeshStandardMaterial; if (a.name === 'noteedge' || a.name === 'paper') a.roughness = 0.9; a.envMapIntensity = 1; }
+  private tune(m: THREE.Mesh) { const a = m.material as THREE.MeshStandardMaterial; if (a.name === 'noteedge' || a.name === 'paper') a.roughness = 0.9; a.envMapIntensity = 1; if (/^(vaultsteel|vaultbrass|boxdoor)$/.test(a.name)) machined(a); }
 
   private buildProps(src: THREE.Object3D) {
     const s = this.scene, P = this.prop; const mk = (key: string, name = key) => (P[key] = this.clone(src, name)); const put = (key: string, p: THREE.Vector3, ry = 0) => { P[key].position.copy(p); P[key].rotation.y = ry; };
@@ -114,3 +116,15 @@ export class World {
 const planar = (m: THREE.Mesh) => { const g = (m.geometry = m.geometry.clone()), p = g.attributes.position, n = p.count, u = new Float32Array(n * 2); g.computeBoundingBox(); const b = g.boundingBox!, w = b.max.x - b.min.x, h = b.max.y - b.min.y; for (let i = 0; i < n; i++) { u[i * 2] = (p.getX(i) - b.min.x) / w; u[i * 2 + 1] = 1 - (p.getY(i) - b.min.y) / h; } g.setAttribute('uv', new THREE.BufferAttribute(u, 2)); };
 const decal = (tex: THREE.Texture) => { const m = new THREE.MeshStandardMaterial({ roughness: 0.85, color: 0xffffff }); m.onBeforeCompile = (s) => { s.uniforms.uT = { value: tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vD;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvD=uv;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vD; uniform sampler2D uT;').replace('#include <map_fragment>', 'diffuseColor*=texture2D(uT,vec2(vD.x+.4231,(vD.y-1.8846)/.7692));'); }; m.defines = { ...(m.defines ?? {}), USE_UV: '' }; return m; };
 export async function fetchList(): Promise<string[]> { return JSON.parse(new TextDecoder().decode(await bytes('files.json'))) as string[]; }
+
+/** Metal that was turned on a lathe: fine rings that catch the light in a fan. */
+function machined(m: THREE.MeshStandardMaterial) {
+  const door = m.name === 'boxdoor'; if (door) m.color.setRGB(0.36, 0.285, 0.175); else m.color.multiplyScalar(0.86);
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vM;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvM=position;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vM; float mh(float n){ return fract(sin(n*127.1)*43758.5); } float mn(float x){ float i=floor(x),f=fract(x); return mix(mh(i),mh(i+1.),f*f*(3.-2.*f)); }')
+      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\nfloat mr=${door ? 'vM.y*1.0' : 'length(vM.xy)'}; float mf=fwidth(mr); float mk=mix(.5,mn(mr*900.),1.-smoothstep(.25,.9,mf*900.))*.5+mix(.5,mn(mr*260.),1.-smoothstep(.25,.9,mf*260.))*.3+mn(mr*37.)*.2; roughnessFactor=clamp(roughnessFactor+.26*(mk-.42),.12,.8);`)
+      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n{ vec3 rd=normalize((viewMatrix*vec4(${door ? '0.,1.,0.' : 'normalize(vec3(vM.xy,1e-4))'},0.)).xyz); normal=normalize(normal+rd*(mn(mr*700.)-.5)*.10*(1.-smoothstep(.25,.9,mf*700.))); }`);
+  };
+  m.customProgramCacheKey = () => (door ? 'boxdoor' : 'machined');
+}

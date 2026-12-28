@@ -21,7 +21,8 @@ export class Post {
   private T = { main: { value: null as any }, depth: { value: null as any }, ao: { value: this.ao.texture }, air: { value: this.air.texture }, pre: { value: this.pre.texture }, dof: { value: this.dof.texture }, bloom: { value: null as any } };
   private px = { value: new THREE.Vector2() }; private half = { value: new THREE.Vector2() };
   look: Look = { focus: 8, aperture: 0.4, exposure: 1, cctv: 0, vignette: 1, warp: 0, dye: 0, fade: 0 };
-  private uFocus = { value: 8 }; private uAp = { value: 0.4 }; private uDust = { value: 1 };
+  /** where the subject is in the picture, and how much the exposure follows it */ meter = new THREE.Vector3(0.5, 0.5, 0);
+  private uFocus = { value: 8 }; private uAp = { value: 0.4 }; private uDust = { value: 1 }; private uM = { value: 12 };
   private mCopy = pass('uniform sampler2D t; void main(){ gl_FragColor=texture2D(t,vUv); }', { t: this.T.main });
   private mAO = pass(`uniform sampler2D d; uniform mat4 uInvP; uniform vec2 uPx; ${LIN} ${IGN}
     vec3 P(vec2 u){ float z=texture2D(d,u).r; vec4 q=uInvP*vec4(u*2.-1.,z*2.-1.,1.); return q.xyz/q.w; }
@@ -45,15 +46,15 @@ export class Post {
   private comb = { tMain: this.T.main, tAO: this.T.ao, tAir: this.T.air, tDepth: this.T.depth, uHalf: this.half, uUseAO: this.uAOon, uNear: this.cam.uNear, uFar: this.cam.uFar };
   private COC = 'uniform float uFocus,uAp; float coc(float z){ return clamp((1./uFocus-1./z)*uAp,-1.,1.); }';
   private mPre = pass(`${LIN} ${this.COMBINE} ${this.COC} void main(){ vec3 c=combine(vUv); gl_FragColor=vec4(min(c,vec3(24.)),coc(lin(texture2D(tDepth,vUv).r))); }`, { ...this.comb, uFocus: this.uFocus, uAp: this.uAp });
-  private mDof = pass(`uniform sampler2D t; uniform vec2 uHalf; ${IGN} const float M=15.; void main(){ vec4 c0=texture2D(t,vUv); float s0=abs(c0.a)*M; vec3 c=c0.rgb; float w=1.,near=0.; float a=ign(gl_FragCoord.xy)*6.283; float rad=.75; float mx=0.;
-      for(int i=0;i<44;i++){ a+=2.39996; vec2 u=vUv+vec2(cos(a),sin(a))*uHalf*rad; vec4 s=texture2D(t,u); float sz=abs(s.a)*M; if(s.a>c0.a) sz=clamp(sz,0.,s0*2.); float m=smoothstep(rad-.7,rad+.7,sz); c+=mix(c/w,s.rgb,m); w+=1.; if(s.a<0.) mx+=m*step(s.a,c0.a+.02); rad+=.75/rad*2.35; if(rad>M) break; }
-      gl_FragColor=vec4(c/w,max(abs(c0.a),min(1.,mx/w*1.6))); }`, { t: this.T.pre, uHalf: this.half });
+  private mDof = pass(`uniform sampler2D t; uniform vec2 uHalf; ${IGN} uniform float uM; void main(){ float M=uM; vec4 c0=texture2D(t,vUv); float s0=abs(c0.a)*M; vec3 c=c0.rgb; float w=1.,near=0.; float a=ign(gl_FragCoord.xy)*6.283; float rad=.75; float mx=0.;
+      for(int i=0;i<44;i++){ a+=2.39996; vec2 u=vUv+vec2(cos(a),sin(a))*uHalf*rad; vec4 s=texture2D(t,u); float sz=abs(s.a)*M; if(s.a>c0.a) sz=clamp(sz,0.,s0*2.); float m=smoothstep(rad-.7,rad+.7,sz); c+=mix(c/w,s.rgb,m); w+=1.; if(s.a<0.) mx+=m*step(s.a,c0.a+.02); rad+=.75/rad*2.35*(M*M/225.); if(rad>M) break; }
+      gl_FragColor=vec4(c/w,max(abs(c0.a),min(1.,mx/w*1.6))); }`, { t: this.T.pre, uHalf: this.half, uM: this.uM });
   private dn = { t: { value: null as any }, e: { value: new THREE.Vector2() }, k: { value: 0 } };
   private mDown = pass('uniform sampler2D t; uniform vec2 e; uniform float k; vec3 q(vec2 o){ vec3 c=texture2D(t,vUv+o*e).rgb; return min(c,vec3(60.)); } void main(){ vec3 c=q(vec2(0.))*4.+q(vec2(-1.))+q(vec2(1.))+q(vec2(1.,-1.))+q(vec2(-1.,1.)); c/=8.; if(k>.5){ float l=max(c.r,max(c.g,c.b)); c*=smoothstep(.9,3.2,l); } gl_FragColor=vec4(c,1.); }', this.dn);
   private uu = { t: { value: null as any }, b: { value: null as any }, e: { value: new THREE.Vector2() } };
   private mUp = pass('uniform sampler2D t,b; uniform vec2 e; void main(){ vec3 c=vec3(0.); c+=texture2D(t,vUv+e*vec2(-1,-1)).rgb+texture2D(t,vUv+e*vec2(1,-1)).rgb+texture2D(t,vUv+e*vec2(-1,1)).rgb+texture2D(t,vUv+e*vec2(1,1)).rgb; c+=2.*(texture2D(t,vUv+e*vec2(0,-1)).rgb+texture2D(t,vUv+e*vec2(0,1)).rgb+texture2D(t,vUv+e*vec2(-1,0)).rgb+texture2D(t,vUv+e*vec2(1,0)).rgb)+4.*texture2D(t,vUv).rgb; gl_FragColor=vec4(c/16.+texture2D(b,vUv).rgb,1.); }', this.uu);
-  private fin = { tDof: this.T.dof, tBloom: this.T.bloom, uDof: { value: 1 }, uBl: { value: 1 }, uExp: { value: 1 }, uTV: { value: 0 }, uVig: { value: 1 }, uWarp: { value: 0 }, uFade: { value: 0 }, uTime: { value: 0 }, uPx: this.px, tGrab: { value: this.grab.texture }, uAuto: { value: 1 } };
-  private mFin = pass(`${LIN} ${this.COMBINE} uniform sampler2D tDof,tBloom; uniform float uDof,uBl,uExp,uTV,uVig,uWarp,uFade,uTime; uniform vec2 uPx; uniform sampler2D tGrab; uniform float uAuto;
+  private fin = { tDof: this.T.dof, tBloom: this.T.bloom, uDof: { value: 1 }, uBl: { value: 1 }, uExp: { value: 1 }, uTV: { value: 0 }, uVig: { value: 1 }, uWarp: { value: 0 }, uFade: { value: 0 }, uTime: { value: 0 }, uPx: this.px, tGrab: { value: this.grab.texture }, uAuto: { value: 1 }, uMeter: { value: this.meter } };
+  private mFin = pass(`${LIN} ${this.COMBINE} uniform sampler2D tDof,tBloom; uniform float uDof,uBl,uExp,uTV,uVig,uWarp,uFade,uTime; uniform vec2 uPx; uniform sampler2D tGrab; uniform float uAuto; uniform vec3 uMeter;
     vec3 fit(vec3 v){ vec3 a=v*(v+.0245786)-.000090537; vec3 b=v*(.983729*v+.4329510)+.238081; return a/b; }
     vec3 aces(vec3 c){ c=mat3(.59719,.07600,.02840,.35458,.90834,.13383,.04823,.01566,.83777)*c; c=fit(c); return clamp(mat3(1.60475,-.10208,-.00327,-.53108,1.10813,-.07276,-.07367,-.00605,1.07602)*c,0.,1.); }
     /* The camera view uses the curve, tape faults, scanlines, grille and vignette of ThreeUI's CRT screen
@@ -70,7 +71,7 @@ export class Post {
       else if(uWarp>.001){ c=vec3(0.); for(int i=0;i<7;i++){ float s=1.-uWarp*float(i)*.012*(.25+r2*2.6); vec3 q=texture2D(tMain,.5+k*s).rgb; c+=i==0?look(u):q; } c/=7.; }
       else c=look(u);
       if(uBl>.5) c+=texture2D(tBloom,u).rgb*.060;
-      { vec3 a=textureLod(tGrab,vec2(.5),20.).rgb*.5+.125*(textureLod(tGrab,vec2(.35,.5),6.).rgb+textureLod(tGrab,vec2(.65,.5),6.).rgb+textureLod(tGrab,vec2(.5,.35),6.).rgb+textureLod(tGrab,vec2(.5,.65),6.).rgb); float l=max(dot(min(a,vec3(4.)),vec3(.3,.6,.1)),.02); c*=uExp*mix(1.,clamp(pow(.40/l,.55),.74,2.1),uAuto); }
+      { vec3 a=textureLod(tGrab,vec2(.5),20.).rgb*.5+.125*(textureLod(tGrab,vec2(.35,.5),6.).rgb+textureLod(tGrab,vec2(.65,.5),6.).rgb+textureLod(tGrab,vec2(.5,.35),6.).rgb+textureLod(tGrab,vec2(.5,.65),6.).rgb); float l=max(dot(min(a,vec3(4.)),vec3(.3,.6,.1)),.02); if(uMeter.z>.01){ vec2 m=uMeter.xy, e=vec2(.05,.09); vec3 b=textureLod(tGrab,m,5.).rgb*2.+textureLod(tGrab,m+e*vec2(1.,.6),5.).rgb+textureLod(tGrab,m+e*vec2(-1.,.6),5.).rgb+textureLod(tGrab,m-e*vec2(0.,1.),5.).rgb; float ls=max(dot(min(b/5.,vec3(3.)),vec3(.3,.6,.1))*1.7,.02); l=exp(mix(log(l),log(ls),uMeter.z)); } c*=uExp*mix(1.,clamp(pow(.40/l,.55),.70,2.7),uAuto); }
       if(uTV>.5){ float l=dot(c,vec3(.35,.55,.10)); c=l*vec3(.86,1.,.93)*1.15; c+=.012; }
       c*=1.-uVig*smoothstep(.10,.62,r2)*.62;
       c=aces(c*1.28); c=mix(c,c*c*(3.-2.*c),.28); c=mix(vec3(dot(c,vec3(.2126,.7152,.0722))),c,1.06); c=pow(max(c,0.),vec3(1./2.2));
@@ -81,7 +82,7 @@ export class Post {
   size(w: number, h: number, samples: number) {
     if (w === this.w && h === this.h && samples === this.samples && this.main) return; this.w = w; this.h = h; this.samples = samples; this.main?.depthTexture?.dispose(); this.main?.dispose();
     this.main = new THREE.WebGLRenderTarget(w, h, { type: THREE.HalfFloatType, samples, depthTexture: new THREE.DepthTexture(w, h, THREE.UnsignedIntType) }); this.T.main.value = this.main.texture; this.T.depth.value = this.main.depthTexture;
-    const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2); for (const t of [this.grab, this.ao, this.air, this.pre, this.dof, this.dof2]) t.setSize(hw, hh); this.px.value.set(1 / w, 1 / h); this.half.value.set(1 / hw, 1 / hh);
+    const hw = Math.ceil(w / 2), hh = Math.ceil(h / 2); for (const t of [this.grab, this.ao, this.air, this.pre, this.dof, this.dof2]) t.setSize(hw, hh); this.px.value.set(1 / w, 1 / h); this.half.value.set(1 / hw, 1 / hh); this.uM.value = Math.min(17, Math.max(6, hh / 30));
     this.chain.forEach((t) => t.dispose()); this.up.forEach((t) => t.dispose()); this.chain = []; this.up = []; let a = hw >> 1, b = hh >> 1; for (let i = 0; i < 6 && b > 6; i++) { this.chain.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); this.up.push(new THREE.WebGLRenderTarget(a, b, { type: THREE.HalfFloatType, depthBuffer: false })); a >>= 1; b >>= 1; }
   }
   copyGrab() { blit(this.r, this.mCopy, this.grab); }
