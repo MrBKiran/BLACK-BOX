@@ -3,16 +3,15 @@ import { useMemo, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ENTITIES, TICKS } from '../case/case';
 import { clockText, T_END } from '../case/clock';
-import { goto, open, ping, run, stage, stop, toS, toScroll } from '../actions';
+import { goto, hear, open, run, stage, stop, toS, toScroll } from '../actions';
 import { get, set, use } from '../state';
-import { room } from '../sound';
 import type { Tier } from '../engine/stage';
 import { MagneticDock } from '../vendor/componentry/magnetic-dock';
 import { Digits, TimeRuler, type Mark, type Tick } from '../vendor/bencho/TimeRuler';
 import { Switch } from '../vendor/uiverse/Switch';
 import { CLUES } from '../case/case';
 import { thumb } from './thumbs';
-import { Gear, Help, Pause, Play } from './icons';
+import { Gear, Help, Pause, Play, SoundOff, SoundOn } from './icons';
 import { jump } from './App';
 
 const N = Object.keys(CLUES).length;
@@ -48,12 +47,19 @@ function Toast() {
   return <AnimatePresence>{t && <motion.button key={t.n} className="toast paper" onClick={() => set({ board: true, tab: 'evidence', toast: null })} initial={{ opacity: 0, y: -14 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }}><b>{CLUES[t.id].title}</b><span>Added to your case file</span></motion.button>}</AnimatePresence>;
 }
 
+/** What people say, while they say it. */
+function Words() {
+  const L = use((s) => s.captions), on = use((s) => s.subs); if (!on || !L.length) return null;
+  return <div className="words" aria-live="polite">{L.map((l) => <p key={l.id}><b>{l.who[0].toUpperCase() + l.who.slice(1)}{l.at !== undefined && <span> at {clockText(l.at)}</span>}</b>{l.text}</p>)}</div>;
+}
+
 const TIERS: [Tier | 'auto', string][] = [['auto', 'Automatic'], [0, 'Low'], [1, 'Medium'], [2, 'High'], [3, 'Highest']];
 function Settings() {
-  const sound = use((s) => s.sound), flip = use((s) => s.flip), marks = use((s) => s.markers), tier = use((s) => s.tier), auto = use((s) => s.auto);
+  const sound = use((s) => s.sound), subs = use((s) => s.subs), flip = use((s) => s.flip), marks = use((s) => s.markers), tier = use((s) => s.tier), auto = use((s) => s.auto);
   return (
     <motion.div className="pop paper" role="dialog" aria-label="Settings" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}>
-      <Switch label="Sound" on={sound} onChange={(v) => { set({ sound: v }); v ? room.start() : room.stop(); if (v) ping('tick'); }} />
+      <Switch label="Sound" on={sound} onChange={hear} />
+      <Switch label="Captions for what people say" on={subs} onChange={(v) => set({ subs: v })} />
       <Switch label="Light up objects near the pointer" on={marks} onChange={(v) => set({ markers: v })} />
       <Switch label="Flip up and down when looking" on={flip} onChange={(v) => { set({ flip: v }); stage.flip = v; stage.touch(); }} />
       <label className="field"><span>Picture quality</span><select value={auto ? 'auto' : String(tier)} onChange={(e) => { const v = e.target.value; if (v === 'auto') { stage.auto = true; set({ auto: true }); } else { stage.setTier(+v as Tier, true); set({ auto: false, tier: +v as Tier }); } }}>{TIERS.map(([k, n]) => <option key={k} value={String(k)}>{n}{k === 'auto' && auto ? ` (${TIERS[tier + 1][1].toLowerCase()} now)` : ''}</option>)}</select></label>
@@ -61,25 +67,25 @@ function Settings() {
     </motion.div>
   );
 }
-const KEYS: [string, string][] = [['Move the mouse', 'Look around: up shows what is above, down what is below'], ['Drag sideways', 'Turn further round'], ['Scroll up or down', 'Turn time back or forward'], ['Click', 'Look closer at someone or something'], ['V', 'Switch to their view and back'], ['Left and right arrows', 'Step through time'], ['Shift and an arrow', 'Jump between events'], ['Space', 'Let time run, or stop it'], ['B', 'Open the case file'], ['Esc', 'Go back']];
+const KEYS: [string, string][] = [['Move the mouse', 'Look around: up shows what is above, down what is below'], ['Drag sideways', 'Turn further round'], ['Scroll up or down', 'Turn time back or forward'], ['Click', 'Look closer at someone or something'], ['V', 'Switch to their view and back'], ['Left and right arrows', 'Step through time'], ['Shift and an arrow', 'Jump between events'], ['Space', 'Let time run, or stop it'], ['B', 'Open the case file'], ['M', 'Turn the sound off and on'], ['Esc', 'Go back']];
 const HelpPop = () => <motion.div className="pop pop-wide paper" role="dialog" aria-label="Controls" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }}><dl>{KEYS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></motion.div>;
 
 const Btn = ({ label, on, onClick, children }: { label: string; on: boolean; onClick: () => void; children: ReactNode }) => <button className="round" aria-label={label} title={label} aria-expanded={on} onClick={onClick}>{children}</button>;
 
 export function Hud() {
-  const id = use((s) => s.id), found = use((s) => s.found.length), settings = use((s) => s.settings), help = use((s) => s.help), soft = use((s) => s.soft), board = use((s) => s.board);
+  const id = use((s) => s.id), found = use((s) => s.found.length), settings = use((s) => s.settings), help = use((s) => s.help), sound = use((s) => s.sound), soft = use((s) => s.soft), board = use((s) => s.board);
   const people = ENTITIES.filter((e) => e.person).map((e) => ({ id: e.id, label: e.name, fullBleed: true, isActive: id === e.id, icon: <Face id={e.id} />, onClick: () => open(e.id) }));
   return (
     <div className="hud" inert={board} data-pop={settings || help || undefined}>
       <header className="top"><span className="mark-name">BLACKBOX</span>
-        <div className="top-right"><Btn label="Controls" on={help} onClick={() => set({ help: !help, settings: false })}><Help /></Btn><Btn label="Settings" on={settings} onClick={() => set({ settings: !settings, help: false })}><Gear /></Btn>
+        <div className="top-right"><button className="round" aria-label={sound ? 'Turn sound off' : 'Turn sound on'} title={sound ? 'Turn sound off' : 'Turn sound on'} onClick={() => hear(!sound)}>{sound ? <SoundOn /> : <SoundOff />}</button><Btn label="Controls" on={help} onClick={() => set({ help: !help, settings: false })}><Help /></Btn><Btn label="Settings" on={settings} onClick={() => set({ settings: !settings, help: false })}><Gear /></Btn>
           <button className="btn case-btn" onClick={() => set({ board: true, settings: false, help: false })}>Case file<span className="count">{found} of {N}</span></button></div>
         <AnimatePresence>{settings && <Settings key="s" />}{help && <HelpPop key="h" />}</AnimatePresence>
       </header>
       <nav className="dock" aria-label="People in the hall"><MagneticDock items={people} position="left" iconSize={54} maxScale={1.4} magneticDistance={110} /></nav>
       <Toast /><Hint />
       {soft && <div className="soft"><span>Your browser is drawing this without the graphics card, so it will be slow. In Settings, System, turn on graphics acceleration.</span><button onClick={() => set({ soft: false })}>Close</button></div>}
-      <TimeBar />
+      <Words /><TimeBar />
     </div>
   );
 }

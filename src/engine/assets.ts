@@ -16,8 +16,9 @@ let done = 0, total = 0;
 export const onProgress = (f: (d: number, t: number) => void) => { listeners.add(f); f(done, total); return () => { listeners.delete(f); }; };
 const tick = () => listeners.forEach((f) => f(done, total));
 
-export async function bytes(name: string): Promise<ArrayBuffer> {
-  total++; tick();
+/** quiet: loaded behind the picture, so it does not count towards the loading bar */
+export async function bytes(name: string, quiet = false): Promise<ArrayBuffer> {
+  if (!quiet) { total++; tick(); }
   let buf: ArrayBuffer;
   if (window.__BBP?.[name]) await part(window.__BBP[name]);
   const inline = window.__BB?.[name];
@@ -30,7 +31,7 @@ export async function bytes(name: string): Promise<ArrayBuffer> {
     if (!r.ok) throw new Error(`Could not load ${name} (${r.status})`);
     buf = await r.arrayBuffer();
   }
-  done++; tick();
+  if (!quiet) { done++; tick(); }
   return buf;
 }
 

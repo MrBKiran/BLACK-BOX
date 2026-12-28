@@ -26,6 +26,14 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 Progressive blur, after the free component skiper41 at https://skiper-ui.com. Credit: Skiper UI.
 
+## Voices, Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0)
+
+The spoken lines were made with Kokoro-82M, an open speech model by hexgrad, using its own stock voices: George, Fable, Emma, Michael, Fenrir, Onyx, Puck, Sarah and Heart. They were then reshaped for shouting, fear and whispering, and muffled for the people in masks. The model itself is not in this project.
+
+## Recorded sounds, CC0 1.0 (public domain, no credit required)
+
+Gunshots, the shotgun being racked, paper, breathing, a scream (Owlish Media) and handling sounds come from packs published on OpenGameArt; footsteps and knocks from Kenney (kenney.nl); three gasps from Freesound (sounds 341908 by bacruz666, 180005 by GentlemanWalrus and 425782 by thatkellytrna). They were cut, layered and changed. The rest was made for this project from scratch, along with the echo of the hall and the held note.
+
 ## Fonts, SIL Open Font License 1.1 (https://openfontlicense.org)
 
 - Archivo, (c) 2020 The Archivo Project Authors
@@ -35,4 +43,4 @@ Progressive blur, after the free component skiper41 at https://skiper-ui.com. Cr
 
 ## Made for this project
 
-The hall, the props, the textures, the banknote, the light, the glass, the dye, the smoke and all movement. "Meridian Trust", the notes and everyone in the story are invented.
+The hall, the props, the textures, the banknote, the light, the glass, the dye, the smoke, all movement and what everyone says. "Meridian Trust", the notes and everyone in the story are invented.

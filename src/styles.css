@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #e3e9dc; --paper-2: #d3ddcd; --ink: #16352c; --ink-2: #456056; --dye: #b3202f; --sun: #f3c98a; --bottle: #16352c;
+  --paper: #e3e9dc; --paper-2: #d3ddcd; --ink: #16352c; --ink-2: #456056; --dye: #6a2bb0; --sun: #f3c98a; --bottle: #16352c;
   --fill-slab: #16352c; --fill-on: #e3e9dc; --font-ui: 'Archivo Variable', system-ui, sans-serif; --serif: 'Newsreader Variable', Georgia, serif;
   --edge: max(18px, env(safe-area-inset-left));
 }
@@ -84,11 +84,15 @@ button:disabled { cursor: default; }
 .hint button { font-family: var(--font-ui); font-size: 13.5px; opacity: 0.75; padding: 6px 10px; border-radius: 4px; } .hint button:hover { opacity: 1; background: rgba(255, 255, 255, 0.1); }
 .soft { position: absolute; left: var(--edge); bottom: 22px; display: flex; align-items: center; gap: 8px; max-width: 268px; padding: 11px 8px 11px 15px; z-index: 3; border-radius: 5px; background: rgba(14, 30, 25, 0.8); font-size: 13.5px; line-height: 1.4; }
 .soft button { font-weight: 600; padding: 6px 8px; }
+/* what people say */
+.words { position: absolute; left: 50%; translate: -50% 0; bottom: 158px; display: grid; gap: 6px; justify-items: center; width: max-content; max-width: min(620px, calc(100vw - 32px)); pointer-events: none; }
+.words p { margin: 0; padding: 7px 16px 8px; border-radius: 5px; background: rgba(8, 18, 15, 0.78); color: #fff; font-family: var(--serif); font-size: 21px; line-height: 1.3; text-align: center; text-wrap: balance; }
+.words b { font-family: var(--font-ui); font-size: 15px; font-weight: 640; color: var(--brass-2, #e2c37e); margin-right: 10px; } .words b span { font-weight: 440; opacity: 0.85; }
 .toast { position: absolute; top: 76px; right: var(--edge); z-index: 5; display: grid; text-align: left; gap: 1px; padding: 12px 18px 11px; border: 0; font-size: 15px; } .toast b { font-size: 16.5px; font-weight: 680; } .toast span { font-family: var(--serif); color: var(--ink-2); font-size: 15.5px; }
 
 .marks { position: fixed; inset: 0; z-index: 5; pointer-events: none; overflow: hidden; }
 .mark { position: absolute; left: -4.5px; top: -4.5px; opacity: 0; transition: opacity 0.25s; will-change: transform; }
-.tip { position: absolute; left: 0; top: 0; display: grid; padding: 7px 12px 8px; border-radius: 4px; background: rgba(14, 30, 25, 0.82); color: #f4efe3; font-size: 14.5px; line-height: 1.3; } .tip b { font-weight: 640; } .tip span { font-family: var(--serif); font-size: 15px; opacity: 0.85; }
+.tip { position: absolute; left: 0; top: 0; display: grid; padding: 7px 12px 8px; border-radius: 4px; background: rgba(14, 30, 25, 0.82); color: #f4efe3; font-size: 14.5px; line-height: 1.3; } .tip b { font-weight: 640; } .dye-note { position: absolute; left: 0; top: 0; padding: 5px 11px 6px; border-radius: 4px; background: rgba(38, 16, 70, 0.82); color: #f3ecff; font-size: 14.5px; line-height: 1.3; white-space: nowrap; opacity: 0; transition: opacity 0.35s; pointer-events: none; } .tip span { font-family: var(--serif); font-size: 15px; opacity: 0.85; }
 
 /* The evidence slip */
 .slip { position: fixed; z-index: 14; right: max(18px, env(safe-area-inset-right)); top: 78px; width: 384px; max-height: calc(100vh - 78px - 148px); display: flex; flex-direction: column; overflow: hidden; }
@@ -141,7 +145,7 @@ button:disabled { cursor: default; }
 .verdict, .closed, .failed { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; padding: 20px; background: rgba(10, 24, 19, 0.55); overflow-y: auto; }
 .verdict-slip, .closed-slip, .failed-slip { width: min(500px, 100%); overflow: hidden; } .verdict-slip > *:not(.face), .closed-slip > *, .failed-slip > * { margin-inline: 30px; }
 .verdict-slip .face { width: 116px; margin: 22px 30px 0; } .verdict-slip h2, .closed-slip h1, .failed-slip h1 { font-size: 32px; line-height: 1.1; font-weight: 760; font-stretch: 114%; letter-spacing: -0.015em; margin-top: 18px; text-wrap: balance; }
-.verdict-slip[data-ok]::before { background-image: var(--band-red); }
+.verdict-slip[data-ok]::before { background-image: var(--band-dye); }
 .verdict-slip p, .closed-slip p, .failed-slip p { font-family: var(--serif); font-size: 19px; line-height: 1.45; margin-block: 12px 0; } .row { display: flex; flex-wrap: wrap; gap: 10px; margin-block: 22px 28px; }
 .closed { position: fixed; z-index: 30; background: linear-gradient(90deg, rgba(10, 24, 19, 0.7), rgba(10, 24, 19, 0.15)); justify-items: start; padding-left: clamp(18px, 6vw, 110px); } .closed-slip h1 { font-size: 44px; } .closed-slip dl { margin-top: 20px; display: grid; gap: 0; } .closed-slip dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 9px 0; border-top: 1.5px dashed rgba(22, 53, 44, 0.35); font-size: 16px; } .closed-slip dd { font-weight: 680; font-variant-numeric: tabular-nums; }
 .failed { position: fixed; z-index: 60; background: var(--bottle) var(--rosette) center / 130vh no-repeat; } .failed-slip ol { list-style: decimal; padding-left: 22px; margin-top: 12px; display: grid; gap: 6px; font-size: 16px; line-height: 1.45; } .failed-slip .btn { margin-block: 22px 28px; }

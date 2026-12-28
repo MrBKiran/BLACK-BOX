@@ -11,3 +11,7 @@ They ran in this order, with Blender 5.3 as a Python module, and expect a workin
 5. `expglb.py`, `enc.py`, `assets.sh`: packing everything into `public/assets/`.
 
 `acts.py` holds the timing of the whole robbery, in seconds after 10:46:24. It gives the story away.
+
+## Sound
+
+`sound/bank.py` makes the sound effects from CC0 recordings and from scratch, `sound/drone.py` makes the held note, `sound/say.py`, `sound/lines.py` and `sound/make.py` speak the lines with Kokoro-82M, `sound/hear.py` checks with a speech recogniser that the words can be understood, `sound/steps.py` lists every footstep, and `sound/pack.py` puts it all into `public/assets/sound.mp3` and `bed.mp3`.

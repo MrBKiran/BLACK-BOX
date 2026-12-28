@@ -7,3 +7,5 @@ export const Gear = () => <I d="M4 7h9M17 7h3M4 17h3M11 17h9M15 9.4a2.4 2.4 0 1 
 export const Loupe = () => <I d="M10.5 17a6.5 6.5 0 1 0 0-13 6.5 6.5 0 0 0 0 13ZM15.5 15.5 20 20" />;
 export const Pin = () => <I d="M12 21v-6M7.5 15h9l-1.7-4.2V5.6l1.2-1.6H8l1.2 1.6v5.2L7.5 15Z" />;
 export const Help = () => <I d="M9.2 9.2a2.9 2.9 0 1 1 4.3 2.6c-1 .6-1.5 1.1-1.5 2.2M12 17.4v.1M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z" />;
+export const SoundOn = () => <I d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4ZM15.4 9.2a4 4 0 0 1 0 5.6M18 6.6a7.6 7.6 0 0 1 0 10.8" />;
+export const SoundOff = () => <I d="M4 9.5v5h3.2L12 18.6V5.4L7.2 9.5H4ZM15.8 9.6l4.8 4.8M20.6 9.6l-4.8 4.8" />;

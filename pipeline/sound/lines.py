@@ -1,0 +1,43 @@
+# who, id, seconds on the timeline, words, how, near (only heard and captioned up close), spoken spelling
+CAST=dict(voss='bm_george',dom={'am_fenrir':.65,'am_onyx':.35},theo='am_michael',pell='bm_fable',leo='am_puck',ines='bf_emma',wren='af_sarah',maya='af_heart')
+BASE=dict(voss=dict(up=-1),dom=dict(up=-1,formant=.97),theo={},pell=dict(up=-2,formant=.95,breath=.10),leo=dict(up=1),ines={},wren={},maya={})
+HOW=dict(
+ shout=dict(to=215,expand=1.15,tilt=2.6,rate=1.04,formant=1.05,drive=2.2,rows=(4,40,120,300),speeds=(.95,1.05),want='hi'),
+ bark=dict(to=172,expand=1.1,tilt=2.0,rate=1.05,formant=1.03,drive=1.7,rows=(4,40,120),speeds=(.98,1.08),want='hi'),
+ cry=dict(to=235,expand=1.3,tilt=2.2,rate=1.05,formant=1.05,drive=1.7,shake=.02,rows=(4,40,120,300),speeds=(1.1,1.25),want='hi'),
+ fear=dict(up=2.2,expand=1.15,tilt=.4,breath=.22,shake=.028,drive=1.15,rows=(4,20,60),speeds=(.95,1.05),want='hi'),
+ low=dict(up=-.4,expand=.92,tilt=.3,breath=.08,drive=1.3,rows=(4,20,60),speeds=(.98,1.08),want='lo'),
+ mutter=dict(up=-1,expand=.8,tilt=-.5,breath=.25,drive=1.1,rows=(4,20,60),speeds=(1.0,1.1),want='lo'),
+ whisper=dict(whisper=1,drive=1.5,rows=(4,20,60),speeds=(.95,1.05),want='hi'))
+LINES=[
+ ('voss','v1',0.10,'Nobody move!','shout',0),
+ ('voss','v2',1.25,'Hands up! All of you!','shout',0),
+ ('voss','v3',3.05,'Down. Stay down.','bark',0),
+ ('ines','i1',4.55,'Vault\u2019s open.','low',0),
+ ('maya','m1',5.35,'Okay. Okay. Please don\u2019t hurt anyone.','fear',0),
+ ('voss','v4',7.35,'You. Fill the bag.','bark',0),
+ ('dom','d1',9.75,'You! Stay behind that desk!','shout',0),
+ ('leo','l1',11.55,'Please. Please don\u2019t shoot.','fear',0),
+ ('theo','t1',11.68,'One.','mutter',1),
+ ('dom','d2',13.45,'Eyes on the floor, old man.','low',0),
+ ('theo','t2',14.42,'Two.','mutter',1),
+ ('theo','t7',17.22,'Three.','mutter',1),
+ ('pell','p1',18.9,'Easy, son. Nobody\u2019s going to try anything.','low',0),
+ ('dom','d3',21.4,'Then keep still.','low',0),
+ ('voss','v5',23.0,'How long?','low',0),
+ ('theo','t3',23.9,'Nearly done. Nearly done.','fear',0),
+ ('dom','d4',25.35,'The radio. Slowly.','low',0),
+ ('pell','p2',26.75,'All right. Take it.','low',0),
+ ('theo','t4',29.75,'That\u2019s all of it.','fear',0),
+ ('voss','v6',30.75,'Take the bag. We\u2019re leaving.','low',0),
+ ('dom','d5',33.15,'Got it.','low',0),
+ ('wren','w1',35.05,'Oh no. No, no.','whisper',1),
+ ('ines','i2',36.05,'Here. Take it.','low',1),
+ ('leo','l2',38.0,'Please, just go. Just go.','whisper',1),
+ ('voss','v7',39.2,'Time to go.','bark',0),
+ ('dom','d6',43.1,'Come on, move.','bark',0),
+ ('theo','t5',44.75,'Wait. Wait, wait.','fear',1),
+ ('wren','w2',46.35,'Stop! Everybody stop!','cry',0),
+ ('theo','t6',47.02,'Drop it! Drop the bag!','cry',0),
+ ('dom','d7',47.22,'Whoa! No, no!','cry',0),
+]

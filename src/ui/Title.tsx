@@ -11,7 +11,7 @@ export function Title() {
       <div className="title-cover" aria-hidden="true" />
       <div className="title-text">
         <h1 aria-label="BLACKBOX"><VerticalCutReveal splitBy="characters" staggerDuration={0.045} staggerFrom="first" transition={{ type: 'spring', stiffness: 150, damping: 24, delay: 0.1 }}>BLACKBOX</VerticalCutReveal></h1>
-        <p>A bank robbery, stopped at 10:47:12. One of the crew sold out the others. Look around, turn time back, and find out who.</p>
+        <p>A bank robbery, stopped at 10:47:12. One of the crew sold out the others. Look around, turn time back, and find out who. Best with the sound on.</p>
         {ready ? <motion.button className="btn btn-lg" onClick={begin} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5 }}>{found ? 'Go back inside' : 'Step inside'}</motion.button>
           : <div className="title-load" role="status"><Vault size={30} color="#f3c98a" /><span>Setting the scene, {Math.round(Math.min(0.99, p) * 100)}%</span></div>}
       </div>

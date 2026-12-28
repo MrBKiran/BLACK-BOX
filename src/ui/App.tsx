@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import { AnimatePresence, MotionConfig } from 'motion/react';
 import { Stage } from '../engine/stage';
 import { onProgress } from '../engine/assets';
-import { back, begin, bind, didLook, enter, find, goto, open, run, scrub, stage, stop, witness, layout } from '../actions';
+import { back, begin, bind, didLook, enter, find, goto, hear, open, run, scrub, stage, stop, witness, layout } from '../actions';
 import { TICKS } from '../case/case';
 import { get, set, use } from '../state';
 import { room } from '../sound';
@@ -28,12 +28,12 @@ export function App() {
   useEffect(() => {
     paint(); const p = probe(); if (!p.ok) { set({ phase: 'failed', error: 'webgl' }); return; }
     let s: Stage; try { s = new Stage(canvas.current!); } catch { set({ phase: 'failed', error: 'webgl' }); return; }
-    bind(s); s.flip = get().flip; (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) s.setTier(1); const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
+    bind(s); room.bind(s); s.flip = get().flip; (window as any).blackbox = s; set({ soft: p.soft }); s.reduced = matchMedia('(prefers-reduced-motion: reduce)').matches; if (p.soft) s.setTier(1); const hold = (window as any).__hold; if (hold !== undefined) { s.paused = true; s.auto = false; s.setTier(hold); }
     onProgress((d, n) => set({ progress: n ? d / n : 0 }));
-    let lt = -1; s.onTime = (t) => { if (Math.abs(t - lt) > 0.0004) { lt = t; set({ t, s: s.s }); } }; s.onEnd = () => set({ playing: false }); s.onTier = (tier) => set({ tier }); s.onFrame = (dt) => { witness(dt); track(); room.move(s.speed, s.t); };
+    let lt = -1; s.onTime = (t) => { if (Math.abs(t - lt) > 0.0004) { lt = t; set({ t, s: s.s }); } }; s.onEnd = () => set({ playing: false }); s.onTier = (tier) => set({ tier }); s.onFrame = (dt) => { witness(dt); track(); room.tick(dt); };
     canvas.current!.addEventListener('webglcontextlost', (e) => { e.preventDefault(); set({ phase: 'failed', error: 'lost' }); });
     const rs = () => { s.resize(); layout(); }; addEventListener('resize', rs);
-    Promise.all([s.load(), ...['700 40px Cinzel', '600 30px "Archivo Variable"', '60px "Reenie Beanie"', '18px "Newsreader Variable"'].map((f) => document.fonts.load(f).catch(() => null))]).then(() => { s.lower = 1; for (let i = 0; i < 30; i++) s.step(0.1); s.start(); set({ phase: 'title', progress: 1, tier: s.tier }); (window as any).ready = true; }).catch((e) => { console.error(e); set({ phase: 'failed', error: 'load' }); });
+    Promise.all([s.load(), ...['700 40px Cinzel', '600 30px "Archivo Variable"', '60px "Reenie Beanie"', '18px "Newsreader Variable"'].map((f) => document.fonts.load(f).catch(() => null))]).then(() => { s.lower = 1; for (let i = 0; i < 30; i++) s.step(0.1); s.start(); set({ phase: 'title', progress: 1, tier: s.tier }); (window as any).ready = true; void room.preload(); }).catch((e) => { console.error(e); set({ phase: 'failed', error: 'load' }); });
     return () => removeEventListener('resize', rs);
   }, []);
 
@@ -55,7 +55,7 @@ export function App() {
     const key = (e: KeyboardEvent) => {
       const s = get(), t = e.target as HTMLElement; if (s.phase === 'title' && e.key === 'Enter' && t.tagName !== 'BUTTON') { begin(); return; } if (s.phase !== 'play' || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Escape') { back(); return; } if (s.board || /INPUT|TEXTAREA/.test(t.tagName)) return;
       if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowRight' ? 1 : -1; e.preventDefault(); if (e.shiftKey) jump(d); else scrub(d * 0.012); }
-      else if (e.key === ' ' && t.tagName !== 'BUTTON') { e.preventDefault(); s.playing ? stop() : run(); } else if ((e.key === 'v' || e.key === 'V') && s.id) s.mode === 'view' ? open(s.id) : enter(s.id); else if (e.key === 'b' || e.key === 'B') set({ board: true });
+      else if (e.key === ' ' && t.tagName !== 'BUTTON') { e.preventDefault(); s.playing ? stop() : run(); } else if ((e.key === 'v' || e.key === 'V') && s.id) s.mode === 'view' ? open(s.id) : enter(s.id); else if (e.key === 'b' || e.key === 'B') set({ board: true }); else if (e.key === 'm' || e.key === 'M') hear(!s.sound);
     };
     addEventListener('pointermove', move); el.addEventListener('pointerdown', down); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { g = null; }); el.addEventListener('pointerleave', leaveEl); addEventListener('wheel', wheel, { passive: false }); addEventListener('keydown', key);
     return () => { removeEventListener('pointermove', move); el.removeEventListener('pointerdown', down); el.removeEventListener('pointerup', up); el.removeEventListener('pointerleave', leaveEl); removeEventListener('wheel', wheel); removeEventListener('keydown', key); };

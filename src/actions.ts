@@ -11,7 +11,7 @@ export const layout = () => { if (stage) stage.shift = get().mode === 'focus' &&
 
 const done = (k: 'look' | 'scroll' | 'click') => { const d = get().did; if (!d[k]) set({ did: { ...d, [k]: true } }); };
 export const didLook = () => done('look');
-export function open(id: string) { const s = get(); done('click'); set({ mode: 'focus', id, board: false, settings: false, hover: null, seen: s.seen.includes(id) ? s.seen : [...s.seen, id] }); layout(); stage.focus(id); ping('whisk', 0.7); }
+export function open(id: string) { const s = get(); done('click'); set({ mode: 'focus', id, board: false, settings: false, hover: null, seen: s.seen.includes(id) ? s.seen : [...s.seen, id] }); layout(); stage.focus(id); ping('whisk', 0.7); room.person(id); }
 export function enter(id: string) { const s = get(); done('click'); set({ mode: 'view', id, board: false, hover: null, seen: s.seen.includes(id) ? s.seen : [...s.seen, id] }); layout(); stage.view(id); ping('float', 0.8); }
 export function leave() { set({ mode: 'orbit', id: null, hover: null }); layout(); stage.orbit(); ping('toss', 0.8); }
 export function back() { const s = get(); if (s.settings || s.help) set({ settings: false, help: false }); else if (s.board) set({ board: false }); else if (s.mode === 'view' && s.id) open(s.id); else if (s.mode === 'focus') leave(); }
@@ -33,6 +33,8 @@ export function accuse() { const s = get(); if (!s.suspect || s.pins.length < 3)
 export function reveal() { stop(); set({ strong: !!get().verdict?.strong, phase: 'reveal', board: false, verdict: null, mode: 'orbit', id: null }); layout(); }
 export function finish() { stop(); set({ phase: 'closed', mode: 'orbit', id: null }); layout(); stage.orbit(); stage.seek(48); }
 export function again() { set({ found: [], seen: [], pins: [], suspect: null, verdict: null, phase: 'play', mode: 'orbit', id: null, board: false }); layout(); stage.seek(48); stage.orbit(); }
-export function begin() { stage.lower = 0; set({ phase: 'play' }); if (get().sound) room.start(); ping('glide', 0.9); }
+export function begin() { stage.lower = 0; set({ phase: 'play' }); if (get().sound) room.start(true); }
+/** The one switch for everything you can hear. */
+export function hear(on: boolean) { set({ sound: on }); if (on) { room.start(); ping('tick'); } else room.stop(); }
 export const visibleNow = () => ENTITIES.filter((e) => !e.hiddenBy || get().seen.includes(e.hiddenBy) || get().seen.includes(e.id));
 export { REVEAL, toScroll };

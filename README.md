@@ -1,5 +1,7 @@
 # BLACKBOX
 
+**Play it: https://mrbkiran.github.io/BLACK-BOX/** (best with the sound on)
+
 A bank robbery, frozen at 10:47:12. One of the crew sold out the others. You look around the hall, turn time back, look closely at people and objects, see the robbery through their eyes, and accuse someone.
 
 ![The hall at 10:47:12](docs/opening.jpg)
@@ -8,7 +10,7 @@ A bank robbery, frozen at 10:47:12. One of the crew sold out the others. You loo
 
 1. Double-click **BLACKBOX.html**. It opens in your browser. That is all: nothing to install, and it works without the internet.
 
-If you have the zip, first right-click it, choose **Extract All**, and open the folder it makes.
+BLACKBOX.html comes in the zip: right-click the zip, choose **Extract All**, and open the folder it makes. It is not in the GitHub repository, because it is a built file. There, use the link above or run `npm run build`.
 
 Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are switched off, or feels very slow, open the browser's **Settings**, then **System**, turn on **Use graphics acceleration when available**, and restart the browser. In the page itself, the settings button at the top right lets you choose a lower picture quality. By default it lowers the quality by itself when the computer is struggling.
 
@@ -24,6 +26,7 @@ Use Chrome or Edge on a computer with a mouse. If the page says 3D graphics are 
 | Left and right arrows | Step through time (with Shift, jump between events) |
 | Space | Let time run, or stop it |
 | `B` | Open the case file |
+| `M`, or the speaker button | Turn the sound off or on |
 | Esc | Go back |
 
 If you like up and down the other way round, turn on **Flip up and down when looking** in the settings at the top right.
@@ -35,6 +38,7 @@ On a phone, drag sideways to turn and drag down to go back in time.
 - **8 people:** Adrian Voss, Ines Calder, Dom Reyes, Theo Marsh and Wren Hale are the crew. Harlan Pell is the guard, Maya Adeyemi the teller and Leo Brandt a customer.
 - **23 objects:** two bullets, a shell case, a pistol, a shotgun, a revolver, the money bag, a banknote, a dye pack tray, a slim case, a piece of glass, the plant, two phones, Camera 2, the clock, the floor plan, the silent alarm, the lane window, box 117, the vault keypad, the vault door and a coffee cup.
 - **31 viewpoints:** every one of them can be zoomed in on and looked through, at any moment of the 48 seconds.
+- **Sound and voices:** 52 sounds and 30 spoken lines, each tied to its moment and its place in the hall. They run backwards when you go back, wind down when time stops, and change with whose eyes you are behind. Some lines are said under the breath, and are only heard up close. Clicking a person while time stands still brings back the last thing they said. Captions can be turned off in the settings.
 - **18 clues.** Some are found by looking closely, others only by looking through the right eyes at the right second. Three of them, pinned, back up an accusation.
 
 **The solution** is written down in `SOLUTION.md`, and the case itself is in `src/case/case.ts`. Both spoil it.
@@ -54,6 +58,7 @@ Then open the address it prints. `npm run build` makes `dist/` (to put on a web 
 | --- | --- |
 | `src/case/` | The story, the clues, the suspects and the ending |
 | `src/engine/` | The 3D scene, the timeline, light, glass, dye, cameras and clicking |
+| `src/sound/` | What is heard and said, when, and from where |
 | `src/ui/` | The panels, the case file, the time bar and the title |
 | `src/vendor/` | Parts taken from the component libraries, one folder each |
 | `public/assets/` | Models, textures, baked light and the recorded movement |
@@ -89,4 +94,4 @@ Everything else in the 3D scene (the hall, the props, the money, the glass, the 
 
 - The people are game characters, not scans. From across the hall they read as real. Up close, hair, fingers and folded cloth give them away. Their faces show fear and strain only a little; most of it is in how they stand, move and look.
 - It was tested in Chrome without a graphics card, so every screen was checked but the real speed on a laptop was not measured. The scene draws about 620,000 triangles a frame.
-- Sound is made in the browser: a room tone, the burst, the glass and the shots (played backwards when you go back). Nobody speaks.
+- The voices come from a free speech model, so the acting is restrained: a shout is louder and higher, but it is not an actor's shout. The sound was measured for level and timing and checked by a speech recogniser, not by a person's ears.

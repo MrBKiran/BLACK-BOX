@@ -91,10 +91,16 @@ export class Stage {
       S.at(this.t, p); const k = p.clone().sub(o).dot(d); if (k < 0.05) continue; const miss = p.clone().addScaledVector(d, -k).distanceTo(o); const big = id === 'vault' || id === 'lane' || id === 'clock', tol = Math.max(S.r, big ? 0 : Math.min(0.30, k * pxAng * 15)); if (miss > tol) continue; if (k - S.r - 0.15 > wall && !(id === 'alarm' || id === 'lane' || id === 'vault' || id === 'clock' || id === 'keypad' || id === 'camera' || id === 'box117')) continue;
       if ((id === 'clock' || id === 'lane' || id === 'camera' || id === 'vault' || id === 'keypad' || id === 'box117' || id === 'alarm') && k - S.r - 0.4 > wall) continue;
       const score = big ? 500 + k : k - (S.r > 0.16 ? 0.05 : 0.75) + (miss / tol) * 0.35; if (score < bs) { bs = score; best = id; }
-    } return best;
+    }
+    // the dye cloud belongs to the bag it came out of
+    if (!best && this.world.dye.mesh.visible && this.id !== 'duffel') { const c = this.world.dye, k = p.copy(c.mid).sub(o).dot(d); if (k > 0.3 && k < wall && p.copy(c.mid).addScaledVector(d, -k).distanceTo(o) < c.size * 0.72) best = 'duffel'; }
+    return best;
   }
   /** Screen position of an entity, and whether it can be seen from here. */
   project(id: string, out: { x: number; y: number; on: boolean; d: number }) { const p = this.spots[id].at(this.t, V()); const o = this.cam.position, d = p.clone().sub(o), L = d.length(); d.divideScalar(L); const n = p.clone().project(this.cam); out.x = (n.x * 0.5 + 0.5) * this.w; out.y = (-n.y * 0.5 + 0.5) * this.h; out.d = L; out.on = this.vis(id) && n.z < 1 && Math.abs(n.x) < 1 && Math.abs(n.y) < 1 && rayHall(o, d) > L - Math.max(0.3, this.spots[id].r + 0.1); return out; }
+
+  /** Where the words about the dye go: just over the cloud. */
+  dyeSpot(out: { x: number; y: number; on: boolean; d: number }) { const c = this.world.dye, o = this.cam.position, p = c.mid.clone(); p.y += c.size * 0.95; const d = p.clone().sub(o), L = d.length(); d.divideScalar(L); const n = p.project(this.cam); out.x = (n.x * 0.5 + 0.5) * this.w; out.y = (-n.y * 0.5 + 0.5) * this.h; out.d = L; out.on = c.mesh.visible && this.t > 47.6 && n.z < 1 && Math.abs(n.x) < 0.9 && Math.abs(n.y) < 0.95 && rayHall(o, d) > L - 0.5; return out; }
 
   // ---- per frame
   /** Sideways reach of the pointer in each mode, in degrees. */
